@@ -1,0 +1,97 @@
+Report_Month,Month,YTD,Outcome being tracked
+Jul-25,129,129,# of total persons tested
+Jul-25,109/0,109/0,# of hiv tests run AND number of Positives
+Jul-25,110/0,110/0,# syphilis tests Run and Number of Positives
+Jul-25,124/4,124/4,#of total Gonorrhea Tests Run and number of positives
+Jul-25,124/10,124/10,#of total Chlamydia Tests Run and number of positives
+Jul-25,2538,2538,# of condoms given
+Jul-25,0,0,# of outreach events for the month
+Jul-25,2,24,# of condom stations
+Aug-25,122,251,# of total persons tested
+Aug-25,107/0,216/0,# of hiv tests run AND number of Positives
+Aug-25,109/1,219/1,# syphilis tests Run and Number of Positives
+Aug-25,117/1,241/5,#of total Gonorrhea Tests Run and number of positives
+Aug-25,117/7,241/17,#of total Chlamydia Tests Run and number of positives
+Aug-25,2448,4986,# of condoms given
+Aug-25,2,2,# of outreach events for the month
+Aug-25,1,25,# of condom stations
+Sep-25,120,371,# of total persons tested
+Sep-25,106/0,322/0,# of hiv tests run AND number of Positives
+Sep-25,107/4,326/5,# syphilis tests Run and Number of Positives
+Sep-25,119/3,360/8,#of total Gonorrhea Tests Run and number of positives
+Sep-25,119/11,360/28,#of total Chlamydia Tests Run and number of positives
+Sep-25,700,5686,# of condoms given
+Sep-25,2,4,# of outreach events for the month
+Sep-25,1,26,# of condom stations
+Oct-25,98,469,# of total persons tested
+Oct-25,81/0,403/0,# of hiv tests run AND number of Positives
+Oct-25,82/0,408/5,# syphilis tests Run and Number of Positives
+Oct-25,97/0,457/8,#of total Gonorrhea Tests Run and number of positives
+Oct-25,97/7,457/35,#of total Chlamydia Tests Run and number of positives
+Oct-25,2050,7736,# of condoms given
+Oct-25,2,6,# of outreach events for the month
+Oct-25,0,26,# of condom stations
+Nov-25,80,549,# of total persons tested
+Nov-25,73/0,476/0,# of hiv tests run AND number of Positives
+Nov-25,74/2,482/7,# syphilis tests Run and Number of Positives
+Nov-25,79/1,536/9,#of total Gonorrhea Tests Run and number of positives
+Nov-25,79/7,536/42,#of total Chlamydia Tests Run and number of positives
+Nov-25,1753,9489,# of condoms given
+Nov-25,0,6,# of outreach events for the month
+Nov-25,0,26,# of condom stations
+Dec-25,56,605,# of total persons tested
+Dec-25,49/0,525/0,# of hiv tests run AND number of Positives
+Dec-25,49/0,531/7,# syphilis tests Run and Number of Positives
+Dec-25,56/0,592/9,#of total Gonorrhea Tests Run and number of positives
+Dec-25,56/3,592/45,#of total Chlamydia Tests Run and number of positives
+Dec-25,1130,10619,# of condoms given
+Dec-25,0,6,# of outreach events for the month
+Dec-25,0,26,# of condom stations
+Jan-26,69,674,# of total persons tested
+Jan-26,65/0,590 / 0,# of hiv tests run AND number of Positives
+Jan-26,64/0,595 /7,# syphilis tests Run and Number of Positives
+Jan-26,68/2,660/11,#of total Gonorrhea Tests Run and number of positives
+Jan-26,69/4,661/49,#of total Chlamydia Tests Run and number of positives
+Jan-26,2933,13552,# of condoms given
+Jan-26,0,6,# of outreach events for the month
+Jan-26,1,27,# of condom stations
+Feb-26,120,794,# of total persons tested
+Feb-26,100/0,690/0,# of hiv tests run AND number of Positives
+Feb-26,100/0,695/7,# syphilis tests Run and Number of Positives
+Feb-26,111/2,771/13,#of total Gonorrhea Tests Run and number of positives
+Feb-26,111/7,772/56,#of total Chlamydia Tests Run and number of positives
+Feb-26,1706,15258,# of condoms given
+Feb-26,2,8,# of outreach events for the month
+Feb-26,1,28,# of condom stations
+Mar-26,122,916,# of total persons tested
+Mar-26,99/0,789/0,# of hiv tests run AND number of Positives
+Mar-26,100/0,795/7,# syphilis tests Run and Number of Positives
+Mar-26,115/2,886/15,#of total Gonorrhea Tests Run and number of positives
+Mar-26,115/10,887/66,#of total Chlamydia Tests Run and number of positives
+Mar-26,2680,17938,# of condoms given
+Mar-26,0,8,# of outreach events for the month
+Mar-26,2,30,# of condom stations
+Apr-26,99,1015,# of total persons tested
+Apr-26,88/1,877/1,# of hiv tests run AND number of Positives
+Apr-26,88/1,883/8,# syphilis tests Run and Number of Positives
+Apr-26,97/0,983/15,#of total Gonorrhea Tests Run and number of positives
+Apr-26,97/5,984/71,#of total Chlamydia Tests Run and number of positives
+Apr-26,1600,19538,# of condoms given
+Apr-26,5,13,# of outreach events for the month
+Apr-26,2,32,# of condom stations
+May-26,NA,NA,# of total persons tested
+May-26,NA,NA,# of hiv tests run AND number of Positives
+May-26,NA,NA,# syphilis tests Run and Number of Positives
+May-26,NA,NA,#of total Gonorrhea Tests Run and number of positives
+May-26,NA,NA,#of total Chlamydia Tests Run and number of positives
+May-26,NA,NA,# of condoms given
+May-26,NA,NA,# of outreach events for the month
+May-26,NA,NA,# of condom stations
+Jun-26,NA,NA,# of total persons tested
+Jun-26,NA,NA,# of hiv tests run AND number of Positives
+Jun-26,NA,NA,# syphilis tests Run and Number of Positives
+Jun-26,NA,NA,#of total Gonorrhea Tests Run and number of positives
+Jun-26,NA,NA,#of total Chlamydia Tests Run and number of positives
+Jun-26,NA,NA,# of condoms given
+Jun-26,NA,NA,# of outreach events for the month
+Jun-26,NA,NA,# of condom stations
