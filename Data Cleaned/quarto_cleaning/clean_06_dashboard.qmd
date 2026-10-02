@@ -3,3 +3,50 @@ title: "clean_06_dashboard"
 format: pdf
 editor: visual
 ---
+
+```{r}
+dash_dir <- "/Users/willabell/Triad-Health-Project/Data Cleaned/06_dashboard"
+na_vals  <- c("", "NA", "N/A", "n/a", "#REF!")
+library(tidyverse)
+library(janitor)
+```
+
+```{r}
+library(tidyverse)
+library(janitor)
+
+na_vals <- c("", "NA", "N/A", "n/a", "#REF!")
+p <- "/Users/willabell/Triad-Health-Project/Data Cleaned/06_dashboard/"
+
+# ---- All data ----
+all_shw      <- read_csv(paste0(p, "all_data/dashboard_all_data_sexual_health_and_wellness.csv"), na = na_vals, show_col_types = FALSE)
+
+all_hg       <- read_csv(paste0(p, "all_data/dashboard_all_data_higher_ground.csv"), na = na_vals, show_col_types = FALSE)
+
+all_adv      <- read_csv(paste0(p, "all_data/dashboard_all_data_advocacy_education.csv"), na = na_vals, show_col_types = FALSE)
+
+all_gso_prev <- read_csv(paste0(p, "all_data/dashboard_all_data_greensboro_prevention_and_outreach.csv"), na = na_vals, col_types = cols(.default = "c"))
+
+all_hp_prev  <- read_csv(paste0(p, "all_data/dashboard_all_data_high_point_prevention_and_outreach.csv"), na = na_vals, col_types = cols(.default = "c"))
+
+all_gso_care <- read_csv(paste0(p, "all_data/dashboard_all_data_greensboro_care_and_wellness_services.csv"), na = na_vals, show_col_types = FALSE)
+
+all_hp_care  <- read_csv(paste0(p, "all_data/dashboard_all_data_high_point_care_and_wellness_services.csv"), na = na_vals, show_col_types = FALSE)
+
+all_hp_add   <- read_csv(paste0(p, "all_data/dashboard_all_data_high_point_additional_hp_services.csv"), na = na_vals, show_col_types = FALSE)
+
+# ---- Public data ----
+pub_shw      <- read_csv(paste0(p, "public_data/dashboard_public_data_sexual_health_and_wellness.csv"), na = na_vals, show_col_types = FALSE)
+
+pub_hg       <- read_csv(paste0(p, "public_data/dashboard_public_data_higher_ground.csv"), na = na_vals, show_col_types = FALSE)
+
+pub_gso_prev <- read_csv(paste0(p, "public_data/dashboard_public_data_greensboro_prevention_and_outreach.csv"), na = na_vals, col_types = cols(.default = "c"))
+
+pub_hp_prev  <- read_csv(paste0(p, "public_data/dashboard_public_data_high_point_prevention_and_outreach.csv"), na = na_vals, col_types = cols(.default = "c"))
+
+pub_gso_care <- read_csv(paste0(p, "public_data/dashboard_public_data_greensboro_care_and_wellness_services.csv"), na = na_vals, show_col_types = FALSE)
+
+pub_hp_care  <- read_csv(paste0(p, "public_data/dashboard_public_data_high_point_care_and_wellness_services.csv"), na = na_vals, show_col_types = FALSE)
+
+pub_hp_add   <- read_csv(paste0(p, "public_data/dashboard_public_data_high_point_additional_hp_services.csv"), na = na_vals, show_col_types = FALSE)
+```
