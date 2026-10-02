@@ -9,6 +9,7 @@ dash_dir <- "/Users/willabell/Triad-Health-Project/Data Cleaned/06_dashboard"
 na_vals  <- c("", "NA", "N/A", "n/a", "#REF!")
 library(tidyverse)
 library(janitor)
+to_num <- function(x) if (is.numeric(x)) x else parse_number(as.character(x))
 ```
 
 ```{r}
@@ -49,4 +50,178 @@ pub_gso_care <- read_csv(paste0(p, "public_data/dashboard_public_data_greensboro
 pub_hp_care  <- read_csv(paste0(p, "public_data/dashboard_public_data_high_point_care_and_wellness_services.csv"), na = na_vals, show_col_types = FALSE)
 
 pub_hp_add   <- read_csv(paste0(p, "public_data/dashboard_public_data_high_point_additional_hp_services.csv"), na = na_vals, show_col_types = FALSE)
+```
+
+```{r}
+all_shw <- all_shw |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(c(month, ytd), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+all_hg <- all_hg |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(c(month, ytd), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+all_adv <- all_adv |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(c(month, ytd), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+all_gso_prev <- all_gso_prev |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked)) |>
+  separate_wider_delim(month, "/", names = c("month", "month_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  separate_wider_delim(ytd, "/", names = c("ytd", "ytd_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  mutate(across(c(month, month_positives, ytd, ytd_positives), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+all_hp_prev <- all_hp_prev |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked)) |>
+  separate_wider_delim(month, "/", names = c("month", "month_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  separate_wider_delim(ytd, "/", names = c("ytd", "ytd_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  mutate(across(c(month, month_positives, ytd, ytd_positives), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+all_gso_care <- all_gso_care |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(c(month, ytd), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+all_hp_care <- all_hp_care |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(c(month, ytd), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+all_hp_add <- all_hp_add |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(c(month, ytd), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+pub_shw <- pub_shw |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+pub_hg <- pub_hg |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+pub_gso_prev <- pub_gso_prev |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked)) |>
+  separate_wider_delim(month, "/", names = c("month", "month_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  separate_wider_delim(ytd, "/", names = c("ytd", "ytd_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  separate_wider_delim(month_previous_year, "/",
+                       names = c("month_previous_year", "month_previous_year_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  mutate(across(c(month, month_positives, ytd, ytd_positives,
+                  month_previous_year, month_previous_year_positives), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+pub_hp_prev <- pub_hp_prev |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked)) |>
+  separate_wider_delim(month, "/", names = c("month", "month_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  separate_wider_delim(ytd, "/", names = c("ytd", "ytd_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  separate_wider_delim(month_previous_year, "/",
+                       names = c("month_previous_year", "month_previous_year_positives"),
+                       too_few = "align_start", too_many = "drop") |>
+  mutate(across(c(month, month_positives, ytd, ytd_positives,
+                  month_previous_year, month_previous_year_positives), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+pub_gso_care <- pub_gso_care |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+pub_hp_care <- pub_hp_care |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
+```
+
+```{r}
+pub_hp_add <- pub_hp_add |>
+  clean_names() |>
+  mutate(report_month = my(report_month),
+         outcome_being_tracked = str_squish(outcome_being_tracked),
+         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
+  filter(!is.na(month) | !is.na(ytd)) |>
+  arrange(report_month)
 ```
