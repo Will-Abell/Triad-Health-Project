@@ -1,0 +1,409 @@
+metric,month,value,category,zone
+Gboro Caseload,2025-07-01,227,caseload,Greensboro
+Gboro Caseload,2025-08-01,217,caseload,Greensboro
+Gboro Caseload,2025-09-01,206,caseload,Greensboro
+Gboro Caseload,2025-10-01,215,caseload,Greensboro
+Gboro Caseload,2025-11-01,227,caseload,Greensboro
+Gboro Caseload,2025-12-01,236,caseload,Greensboro
+Gboro Caseload,2026-01-01,236,caseload,Greensboro
+Gboro Caseload,2026-02-01,241,caseload,Greensboro
+Gboro Caseload,2026-03-01,245,caseload,Greensboro
+Gboro Caseload,2026-04-01,246,caseload,Greensboro
+Gboro Caseload,2026-05-01,248,caseload,Greensboro
+Gboro Caseload,2026-06-01,216,caseload,Greensboro
+Gboro MCM Caseload,2025-07-01,168,caseload,Greensboro
+Gboro MCM Caseload,2025-08-01,159,caseload,Greensboro
+Gboro MCM Caseload,2025-09-01,149,caseload,Greensboro
+Gboro MCM Caseload,2025-10-01,157,caseload,Greensboro
+Gboro MCM Caseload,2025-11-01,163,caseload,Greensboro
+Gboro MCM Caseload,2025-12-01,173,caseload,Greensboro
+Gboro MCM Caseload,2026-01-01,175,caseload,Greensboro
+Gboro MCM Caseload,2026-02-01,179,caseload,Greensboro
+Gboro MCM Caseload,2026-03-01,182,caseload,Greensboro
+Gboro MCM Caseload,2026-04-01,181,caseload,Greensboro
+Gboro MCM Caseload,2026-05-01,183,caseload,Greensboro
+Gboro MCM Caseload,2026-06-01,180,caseload,Greensboro
+Gboro RWSS Caseload,2025-07-01,59,caseload,Greensboro
+Gboro RWSS Caseload,2025-08-01,58,caseload,Greensboro
+Gboro RWSS Caseload,2025-09-01,57,caseload,Greensboro
+Gboro RWSS Caseload,2025-10-01,58,caseload,Greensboro
+Gboro RWSS Caseload,2025-11-01,64,caseload,Greensboro
+Gboro RWSS Caseload,2025-12-01,63,caseload,Greensboro
+Gboro RWSS Caseload,2026-01-01,61,caseload,Greensboro
+Gboro RWSS Caseload,2026-02-01,62,caseload,Greensboro
+Gboro RWSS Caseload,2026-03-01,63,caseload,Greensboro
+Gboro RWSS Caseload,2026-04-01,65,caseload,Greensboro
+Gboro RWSS Caseload,2026-05-01,65,caseload,Greensboro
+Gboro RWSS Caseload,2026-06-01,36,caseload,Greensboro
+Phone calls,2025-07-01,169,contacts,Greensboro
+Phone calls,2025-08-01,172,contacts,Greensboro
+Phone calls,2025-09-01,159,contacts,Greensboro
+Phone calls,2025-10-01,130,contacts,Greensboro
+Phone calls,2025-11-01,118,contacts,Greensboro
+Phone calls,2025-12-01,61,contacts,Greensboro
+Phone calls,2026-01-01,215,contacts,Greensboro
+Phone calls,2026-02-01,245,contacts,Greensboro
+Phone calls,2026-03-01,190,contacts,Greensboro
+Phone calls,2026-04-01,213,contacts,Greensboro
+Phone calls,2026-05-01,150,contacts,Greensboro
+Phone calls,2026-06-01,168,contacts,Greensboro
+Office visits,2025-07-01,133,contacts,Greensboro
+Office visits,2025-08-01,99,contacts,Greensboro
+Office visits,2025-09-01,78,contacts,Greensboro
+Office visits,2025-10-01,112,contacts,Greensboro
+Office visits,2025-11-01,90,contacts,Greensboro
+Office visits,2025-12-01,42,contacts,Greensboro
+Office visits,2026-01-01,79,contacts,Greensboro
+Office visits,2026-02-01,98,contacts,Greensboro
+Office visits,2026-03-01,113,contacts,Greensboro
+Office visits,2026-04-01,101,contacts,Greensboro
+Office visits,2026-05-01,159,contacts,Greensboro
+Office visits,2026-06-01,155,contacts,Greensboro
+Home visits,2025-07-01,24,contacts,Greensboro
+Home visits,2025-08-01,27,contacts,Greensboro
+Home visits,2025-09-01,12,contacts,Greensboro
+Home visits,2025-10-01,29,contacts,Greensboro
+Home visits,2025-11-01,25,contacts,Greensboro
+Home visits,2025-12-01,22,contacts,Greensboro
+Home visits,2026-01-01,29,contacts,Greensboro
+Home visits,2026-02-01,26,contacts,Greensboro
+Home visits,2026-03-01,41,contacts,Greensboro
+Home visits,2026-04-01,28,contacts,Greensboro
+Home visits,2026-05-01,29,contacts,Greensboro
+Home visits,2026-06-01,36,contacts,Greensboro
+Other contacts,2025-07-01,402,contacts,Greensboro
+Other contacts,2025-08-01,485,contacts,Greensboro
+Other contacts,2025-09-01,348,contacts,Greensboro
+Other contacts,2025-10-01,425,contacts,Greensboro
+Other contacts,2025-11-01,239,contacts,Greensboro
+Other contacts,2025-12-01,99,contacts,Greensboro
+Other contacts,2026-01-01,540,contacts,Greensboro
+Other contacts,2026-02-01,765,contacts,Greensboro
+Other contacts,2026-03-01,518,contacts,Greensboro
+Other contacts,2026-04-01,602,contacts,Greensboro
+Other contacts,2026-05-01,0,contacts,Greensboro
+Other contacts,2026-06-01,633,contacts,Greensboro
+TOTAL CONTACTS,2025-07-01,728,contacts,Greensboro
+TOTAL CONTACTS,2025-08-01,783,contacts,Greensboro
+TOTAL CONTACTS,2025-09-01,597,contacts,Greensboro
+TOTAL CONTACTS,2025-10-01,696,contacts,Greensboro
+TOTAL CONTACTS,2025-11-01,472,contacts,Greensboro
+TOTAL CONTACTS,2025-12-01,224,contacts,Greensboro
+TOTAL CONTACTS,2026-01-01,863,contacts,Greensboro
+TOTAL CONTACTS,2026-02-01,1134,contacts,Greensboro
+TOTAL CONTACTS,2026-03-01,862,contacts,Greensboro
+TOTAL CONTACTS,2026-04-01,944,contacts,Greensboro
+TOTAL CONTACTS,2026-05-01,338,contacts,Greensboro
+TOTAL CONTACTS,2026-06-01,992,contacts,Greensboro
+Referral - Medical,2025-07-01,24,referrals,Greensboro
+Referral - Medical,2025-08-01,6,referrals,Greensboro
+Referral - Medical,2025-09-01,4,referrals,Greensboro
+Referral - Medical,2025-10-01,6,referrals,Greensboro
+Referral - Medical,2025-11-01,17,referrals,Greensboro
+Referral - Medical,2025-12-01,12,referrals,Greensboro
+Referral - Medical,2026-01-01,14,referrals,Greensboro
+Referral - Medical,2026-02-01,17,referrals,Greensboro
+Referral - Medical,2026-03-01,7,referrals,Greensboro
+Referral - Medical,2026-04-01,6,referrals,Greensboro
+Referral - Medical,2026-05-01,4,referrals,Greensboro
+Referral - Medical,2026-06-01,9,referrals,Greensboro
+Referral - Dental,2025-07-01,12,referrals,Greensboro
+Referral - Dental,2025-08-01,1,referrals,Greensboro
+Referral - Dental,2025-09-01,2,referrals,Greensboro
+Referral - Dental,2025-10-01,2,referrals,Greensboro
+Referral - Dental,2025-11-01,3,referrals,Greensboro
+Referral - Dental,2025-12-01,3,referrals,Greensboro
+Referral - Dental,2026-01-01,5,referrals,Greensboro
+Referral - Dental,2026-02-01,5,referrals,Greensboro
+Referral - Dental,2026-03-01,2,referrals,Greensboro
+Referral - Dental,2026-04-01,7,referrals,Greensboro
+Referral - Dental,2026-05-01,2,referrals,Greensboro
+Referral - Dental,2026-06-01,6,referrals,Greensboro
+Referral - Mental Health,2025-07-01,5,referrals,Greensboro
+Referral - Mental Health,2025-08-01,4,referrals,Greensboro
+Referral - Mental Health,2025-09-01,2,referrals,Greensboro
+Referral - Mental Health,2025-10-01,4,referrals,Greensboro
+Referral - Mental Health,2025-11-01,0,referrals,Greensboro
+Referral - Mental Health,2025-12-01,1,referrals,Greensboro
+Referral - Mental Health,2026-01-01,6,referrals,Greensboro
+Referral - Mental Health,2026-02-01,8,referrals,Greensboro
+Referral - Mental Health,2026-03-01,12,referrals,Greensboro
+Referral - Mental Health,2026-04-01,7,referrals,Greensboro
+Referral - Mental Health,2026-05-01,8,referrals,Greensboro
+Referral - Mental Health,2026-06-01,3,referrals,Greensboro
+Referral - Substance Use,2025-07-01,1,referrals,Greensboro
+Referral - Substance Use,2025-08-01,2,referrals,Greensboro
+Referral - Substance Use,2025-09-01,1,referrals,Greensboro
+Referral - Substance Use,2025-10-01,4,referrals,Greensboro
+Referral - Substance Use,2025-11-01,0,referrals,Greensboro
+Referral - Substance Use,2025-12-01,0,referrals,Greensboro
+Referral - Substance Use,2026-01-01,2,referrals,Greensboro
+Referral - Substance Use,2026-02-01,5,referrals,Greensboro
+Referral - Substance Use,2026-03-01,2,referrals,Greensboro
+Referral - Substance Use,2026-04-01,5,referrals,Greensboro
+Referral - Substance Use,2026-05-01,3,referrals,Greensboro
+Referral - Substance Use,2026-06-01,6,referrals,Greensboro
+Referral - Human service (not MH or SA),2025-07-01,19,referrals,Greensboro
+Referral - Human service (not MH or SA),2025-08-01,18,referrals,Greensboro
+Referral - Human service (not MH or SA),2025-09-01,3,referrals,Greensboro
+Referral - Human service (not MH or SA),2025-10-01,12,referrals,Greensboro
+Referral - Human service (not MH or SA),2025-11-01,11,referrals,Greensboro
+Referral - Human service (not MH or SA),2025-12-01,13,referrals,Greensboro
+Referral - Human service (not MH or SA),2026-01-01,16,referrals,Greensboro
+Referral - Human service (not MH or SA),2026-02-01,46,referrals,Greensboro
+Referral - Human service (not MH or SA),2026-03-01,40,referrals,Greensboro
+Referral - Human service (not MH or SA),2026-04-01,26,referrals,Greensboro
+Referral - Human service (not MH or SA),2026-05-01,24,referrals,Greensboro
+Referral - Human service (not MH or SA),2026-06-01,13,referrals,Greensboro
+Referral - Housing,2025-07-01,33,referrals,Greensboro
+Referral - Housing,2025-08-01,41,referrals,Greensboro
+Referral - Housing,2025-09-01,14,referrals,Greensboro
+Referral - Housing,2025-10-01,30,referrals,Greensboro
+Referral - Housing,2025-11-01,15,referrals,Greensboro
+Referral - Housing,2025-12-01,36,referrals,Greensboro
+Referral - Housing,2026-01-01,40,referrals,Greensboro
+Referral - Housing,2026-02-01,61,referrals,Greensboro
+Referral - Housing,2026-03-01,44,referrals,Greensboro
+Referral - Housing,2026-04-01,35,referrals,Greensboro
+Referral - Housing,2026-05-01,47,referrals,Greensboro
+Referral - Housing,2026-06-01,32,referrals,Greensboro
+Referral - Food pantries,2025-07-01,25,referrals,Greensboro
+Referral - Food pantries,2025-08-01,5,referrals,Greensboro
+Referral - Food pantries,2025-09-01,6,referrals,Greensboro
+Referral - Food pantries,2025-10-01,9,referrals,Greensboro
+Referral - Food pantries,2025-11-01,7,referrals,Greensboro
+Referral - Food pantries,2025-12-01,3,referrals,Greensboro
+Referral - Food pantries,2026-01-01,12,referrals,Greensboro
+Referral - Food pantries,2026-02-01,19,referrals,Greensboro
+Referral - Food pantries,2026-03-01,10,referrals,Greensboro
+Referral - Food pantries,2026-04-01,10,referrals,Greensboro
+Referral - Food pantries,2026-05-01,11,referrals,Greensboro
+Referral - Food pantries,2026-06-01,2,referrals,Greensboro
+Referral - Transportation,2025-07-01,52,referrals,Greensboro
+Referral - Transportation,2025-08-01,17,referrals,Greensboro
+Referral - Transportation,2025-09-01,24,referrals,Greensboro
+Referral - Transportation,2025-10-01,58,referrals,Greensboro
+Referral - Transportation,2025-11-01,45,referrals,Greensboro
+Referral - Transportation,2025-12-01,30,referrals,Greensboro
+Referral - Transportation,2026-01-01,34,referrals,Greensboro
+Referral - Transportation,2026-02-01,34,referrals,Greensboro
+Referral - Transportation,2026-03-01,57,referrals,Greensboro
+Referral - Transportation,2026-04-01,54,referrals,Greensboro
+Referral - Transportation,2026-05-01,7,referrals,Greensboro
+Referral - Transportation,2026-06-01,8,referrals,Greensboro
+Referral - Other,2025-07-01,34,referrals,Greensboro
+Referral - Other,2025-08-01,40,referrals,Greensboro
+Referral - Other,2025-09-01,16,referrals,Greensboro
+Referral - Other,2025-10-01,21,referrals,Greensboro
+Referral - Other,2025-11-01,27,referrals,Greensboro
+Referral - Other,2025-12-01,1,referrals,Greensboro
+Referral - Other,2026-01-01,37,referrals,Greensboro
+Referral - Other,2026-02-01,59,referrals,Greensboro
+Referral - Other,2026-03-01,55,referrals,Greensboro
+Referral - Other,2026-04-01,81,referrals,Greensboro
+Referral - Other,2026-05-01,69,referrals,Greensboro
+Referral - Other,2026-06-01,71,referrals,Greensboro
+Referral - THP Peer Support,2025-07-01,1,referrals,Greensboro
+Referral - THP Peer Support,2025-08-01,1,referrals,Greensboro
+Referral - THP Peer Support,2025-09-01,0,referrals,Greensboro
+Referral - THP Peer Support,2025-10-01,0,referrals,Greensboro
+Referral - THP Peer Support,2025-11-01,0,referrals,Greensboro
+Referral - THP Peer Support,2025-12-01,0,referrals,Greensboro
+Referral - THP Peer Support,2026-01-01,0,referrals,Greensboro
+Referral - THP Peer Support,2026-02-01,0,referrals,Greensboro
+Referral - THP Peer Support,2026-03-01,0,referrals,Greensboro
+Referral - THP Peer Support,2026-04-01,0,referrals,Greensboro
+Referral - THP Peer Support,2026-05-01,4,referrals,Greensboro
+Referral - THP Peer Support,2026-06-01,0,referrals,Greensboro
+Referral - Higher Ground,2025-07-01,11,referrals,Greensboro
+Referral - Higher Ground,2025-08-01,8,referrals,Greensboro
+Referral - Higher Ground,2025-09-01,3,referrals,Greensboro
+Referral - Higher Ground,2025-10-01,9,referrals,Greensboro
+Referral - Higher Ground,2025-11-01,19,referrals,Greensboro
+Referral - Higher Ground,2025-12-01,4,referrals,Greensboro
+Referral - Higher Ground,2026-01-01,6,referrals,Greensboro
+Referral - Higher Ground,2026-02-01,10,referrals,Greensboro
+Referral - Higher Ground,2026-03-01,5,referrals,Greensboro
+Referral - Higher Ground,2026-04-01,10,referrals,Greensboro
+Referral - Higher Ground,2026-05-01,16,referrals,Greensboro
+Referral - Higher Ground,2026-06-01,14,referrals,Greensboro
+Referral - Prevention & Wellness,2025-07-01,1,referrals,Greensboro
+Referral - Prevention & Wellness,2025-08-01,0,referrals,Greensboro
+Referral - Prevention & Wellness,2025-09-01,0,referrals,Greensboro
+Referral - Prevention & Wellness,2025-10-01,0,referrals,Greensboro
+Referral - Prevention & Wellness,2025-11-01,2,referrals,Greensboro
+Referral - Prevention & Wellness,2025-12-01,0,referrals,Greensboro
+Referral - Prevention & Wellness,2026-01-01,1,referrals,Greensboro
+Referral - Prevention & Wellness,2026-02-01,1,referrals,Greensboro
+Referral - Prevention & Wellness,2026-03-01,0,referrals,Greensboro
+Referral - Prevention & Wellness,2026-04-01,2,referrals,Greensboro
+Referral - Prevention & Wellness,2026-05-01,3,referrals,Greensboro
+Referral - Prevention & Wellness,2026-06-01,5,referrals,Greensboro
+Referral - TOTAL ALL,2025-07-01,218,referrals,Greensboro
+Referral - TOTAL ALL,2025-08-01,143,referrals,Greensboro
+Referral - TOTAL ALL,2025-09-01,75,referrals,Greensboro
+Referral - TOTAL ALL,2025-10-01,155,referrals,Greensboro
+Referral - TOTAL ALL,2025-11-01,146,referrals,Greensboro
+Referral - TOTAL ALL,2025-12-01,103,referrals,Greensboro
+Referral - TOTAL ALL,2026-01-01,173,referrals,Greensboro
+Referral - TOTAL ALL,2026-02-01,265,referrals,Greensboro
+Referral - TOTAL ALL,2026-03-01,234,referrals,Greensboro
+Referral - TOTAL ALL,2026-04-01,243,referrals,Greensboro
+Referral - TOTAL ALL,2026-05-01,198,referrals,Greensboro
+Referral - TOTAL ALL,2026-06-01,169,referrals,Greensboro
+Service coordination,2025-07-01,337,service_coordination,Greensboro
+Service coordination,2025-08-01,224,service_coordination,Greensboro
+Service coordination,2025-09-01,127,service_coordination,Greensboro
+Service coordination,2025-10-01,154,service_coordination,Greensboro
+Service coordination,2025-11-01,108,service_coordination,Greensboro
+Service coordination,2025-12-01,31,service_coordination,Greensboro
+Service coordination,2026-01-01,145,service_coordination,Greensboro
+Service coordination,2026-02-01,197,service_coordination,Greensboro
+Service coordination,2026-03-01,289,service_coordination,Greensboro
+Service coordination,2026-04-01,312,service_coordination,Greensboro
+Service coordination,2026-05-01,245,service_coordination,Greensboro
+Service coordination,2026-06-01,192,service_coordination,Greensboro
+HIV education / Tx Adherence Counseling,2025-07-01,177,services,Greensboro
+HIV education / Tx Adherence Counseling,2025-08-01,131,services,Greensboro
+HIV education / Tx Adherence Counseling,2025-09-01,70,services,Greensboro
+HIV education / Tx Adherence Counseling,2025-10-01,105,services,Greensboro
+HIV education / Tx Adherence Counseling,2025-11-01,89,services,Greensboro
+HIV education / Tx Adherence Counseling,2025-12-01,68,services,Greensboro
+HIV education / Tx Adherence Counseling,2026-01-01,113,services,Greensboro
+HIV education / Tx Adherence Counseling,2026-02-01,140,services,Greensboro
+HIV education / Tx Adherence Counseling,2026-03-01,129,services,Greensboro
+HIV education / Tx Adherence Counseling,2026-04-01,152,services,Greensboro
+HIV education / Tx Adherence Counseling,2026-05-01,127,services,Greensboro
+HIV education / Tx Adherence Counseling,2026-06-01,141,services,Greensboro
+Contact with family,2025-07-01,6,services,Greensboro
+Contact with family,2025-08-01,2,services,Greensboro
+Contact with family,2025-09-01,2,services,Greensboro
+Contact with family,2025-10-01,5,services,Greensboro
+Contact with family,2025-11-01,3,services,Greensboro
+Contact with family,2025-12-01,1,services,Greensboro
+Contact with family,2026-01-01,2,services,Greensboro
+Contact with family,2026-02-01,4,services,Greensboro
+Contact with family,2026-03-01,1,services,Greensboro
+Contact with family,2026-04-01,15,services,Greensboro
+Contact with family,2026-05-01,14,services,Greensboro
+Contact with family,2026-06-01,10,services,Greensboro
+Bus passes (this # from Activity Logs),2025-07-01,73,services,Greensboro
+Bus passes (this # from Activity Logs),2025-08-01,44,services,Greensboro
+Bus passes (this # from Activity Logs),2025-09-01,35,services,Greensboro
+Bus passes (this # from Activity Logs),2025-10-01,57,services,Greensboro
+Bus passes (this # from Activity Logs),2025-11-01,48,services,Greensboro
+Bus passes (this # from Activity Logs),2025-12-01,5,services,Greensboro
+Bus passes (this # from Activity Logs),2026-01-01,50,services,Greensboro
+Bus passes (this # from Activity Logs),2026-02-01,117,services,Greensboro
+Bus passes (this # from Activity Logs),2026-03-01,221,services,Greensboro
+Bus passes (this # from Activity Logs),2026-04-01,169,services,Greensboro
+Bus passes (this # from Activity Logs),2026-05-01,175,services,Greensboro
+Bus passes (this # from Activity Logs),2026-06-01,62,services,Greensboro
+Toiletry Bags,2025-07-01,17,services,Greensboro
+Toiletry Bags,2025-08-01,14,services,Greensboro
+Toiletry Bags,2025-09-01,5,services,Greensboro
+Toiletry Bags,2025-10-01,4,services,Greensboro
+Toiletry Bags,2025-11-01,7,services,Greensboro
+Toiletry Bags,2025-12-01,7,services,Greensboro
+Toiletry Bags,2026-01-01,9,services,Greensboro
+Toiletry Bags,2026-02-01,28,services,Greensboro
+Toiletry Bags,2026-03-01,33,services,Greensboro
+Toiletry Bags,2026-04-01,30,services,Greensboro
+Toiletry Bags,2026-05-01,35,services,Greensboro
+Toiletry Bags,2026-06-01,43,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2025-07-01,98,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2025-08-01,83,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2025-09-01,55,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2025-10-01,80,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2025-11-01,78,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2025-12-01,74,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2026-01-01,89,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2026-02-01,139,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2026-03-01,121,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2026-04-01,119,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2026-05-01,162,services,Greensboro
+Grocery bags (HG included) (this # from Activity Logs),2026-06-01,129,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2025-07-01,39,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2025-08-01,43,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2025-09-01,1,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2025-10-01,99,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2025-11-01,7,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2025-12-01,1,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2026-01-01,45,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2026-02-01,38,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2026-03-01,51,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2026-04-01,48,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2026-05-01,6,services,Greensboro
+Ensure & Glucerna (this # from Activity Logs),2026-06-01,45,services,Greensboro
+Total units service,2025-07-01,832,services,Greensboro
+Total units service,2025-08-01,737,services,Greensboro
+Total units service,2025-09-01,646,services,Greensboro
+Total units service,2025-10-01,600,services,Greensboro
+Total units service,2025-11-01,414,services,Greensboro
+Total units service,2025-12-01,350,services,Greensboro
+Total units service,2026-01-01,484,services,Greensboro
+Total units service,2026-02-01,687,services,Greensboro
+Total units service,2026-03-01,556,services,Greensboro
+Total units service,2026-04-01,540,services,Greensboro
+Total units service,2026-05-01,636,services,Greensboro
+Total units service,2026-06-01,532,services,Greensboro
+$ RW,2025-07-01,0,financial_assistance,Greensboro
+$ RW,2025-08-01,0,financial_assistance,Greensboro
+$ RW,2025-09-01,0,financial_assistance,Greensboro
+$ RW,2025-10-01,1063.04,financial_assistance,Greensboro
+$ RW,2025-11-01,3801.02,financial_assistance,Greensboro
+$ RW,2025-12-01,281.46999999999997,financial_assistance,Greensboro
+$ RW,2026-01-01,2930.29,financial_assistance,Greensboro
+$ RW,2026-02-01,8436.8,financial_assistance,Greensboro
+$ RW,2026-03-01,474,financial_assistance,Greensboro
+$ RW,2026-04-01,5956.68,financial_assistance,Greensboro
+$ RW,2026-05-01,1531.26,financial_assistance,Greensboro
+$ RW,2026-06-01,3735.19,financial_assistance,Greensboro
+MNT,2025-07-01,1404.72,financial_assistance,Greensboro
+MNT,2025-08-01,1578.16,financial_assistance,Greensboro
+MNT,2025-09-01,34.83,financial_assistance,Greensboro
+MNT,2025-10-01,3607.62,financial_assistance,Greensboro
+MNT,2025-11-01,248.36,financial_assistance,Greensboro
+MNT,2025-12-01,35.48,financial_assistance,Greensboro
+MNT,2026-01-01,1576.35,financial_assistance,Greensboro
+MNT,2026-02-01,1382.09,financial_assistance,Greensboro
+MNT,2026-03-01,1541.48,financial_assistance,Greensboro
+MNT,2026-04-01,1438.71,financial_assistance,Greensboro
+MNT,2026-05-01,179.82000000000002,financial_assistance,Greensboro
+MNT,2026-06-01,1393.98,financial_assistance,Greensboro
+STRMU $,2025-07-01,3735,financial_assistance,Greensboro
+STRMU $,2025-08-01,1229.89,financial_assistance,Greensboro
+STRMU $,2025-09-01,5879.88,financial_assistance,Greensboro
+STRMU $,2025-10-01,2614.5,financial_assistance,Greensboro
+STRMU $,2025-11-01,5724,financial_assistance,Greensboro
+STRMU $,2025-12-01,0,financial_assistance,Greensboro
+STRMU $,2026-01-01,15379.8,financial_assistance,Greensboro
+STRMU $,2026-02-01,6182.54,financial_assistance,Greensboro
+STRMU $,2026-03-01,1645.39,financial_assistance,Greensboro
+STRMU $,2026-04-01,11672.19,financial_assistance,Greensboro
+STRMU $,2026-05-01,3195,financial_assistance,Greensboro
+STRMU $,2026-06-01,38547.77,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-07-01,4711.45,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-08-01,8161.91,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-09-01,1978,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-10-01,4865,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-11-01,6812.37,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-12-01,2032.25,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-01-01,8318.65,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-02-01,9519.9,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-03-01,5981.37,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-04-01,10869.2,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-05-01,9108.47,financial_assistance,Greensboro
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-06-01,3823.53,financial_assistance,Greensboro
+TOTAL $,2025-07-01,9851.17,financial_assistance,Greensboro
+TOTAL $,2025-08-01,10969.96,financial_assistance,Greensboro
+TOTAL $,2025-09-01,7892.71,financial_assistance,Greensboro
+TOTAL $,2025-10-01,12150.16,financial_assistance,Greensboro
+TOTAL $,2025-11-01,16585.75,financial_assistance,Greensboro
+TOTAL $,2025-12-01,2349.2,financial_assistance,Greensboro
+TOTAL $,2026-01-01,28205.09,financial_assistance,Greensboro
+TOTAL $,2026-02-01,25521.33,financial_assistance,Greensboro
+TOTAL $,2026-03-01,9642.240000000002,financial_assistance,Greensboro
+TOTAL $,2026-04-01,29936.78,financial_assistance,Greensboro
+TOTAL $,2026-05-01,14014.55,financial_assistance,Greensboro
+TOTAL $,2026-06-01,47500.47,financial_assistance,Greensboro
