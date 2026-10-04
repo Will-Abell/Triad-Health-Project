@@ -360,7 +360,7 @@ $ RW,2026-04-01,5956.68,financial_assistance,Greensboro
 $ RW,2026-05-01,1531.26,financial_assistance,Greensboro
 $ RW,2026-06-01,3735.19,financial_assistance,Greensboro
 MNT,2025-07-01,1404.72,financial_assistance,Greensboro
-MNT,2025-08-01,1578.16,financial_assistance,Greensboro
+MNT,2025-08-01,1578.1599999999999,financial_assistance,Greensboro
 MNT,2025-09-01,34.83,financial_assistance,Greensboro
 MNT,2025-10-01,3607.62,financial_assistance,Greensboro
 MNT,2025-11-01,248.36,financial_assistance,Greensboro
@@ -372,14 +372,14 @@ MNT,2026-04-01,1438.71,financial_assistance,Greensboro
 MNT,2026-05-01,179.82000000000002,financial_assistance,Greensboro
 MNT,2026-06-01,1393.98,financial_assistance,Greensboro
 STRMU $,2025-07-01,3735,financial_assistance,Greensboro
-STRMU $,2025-08-01,1229.89,financial_assistance,Greensboro
+STRMU $,2025-08-01,1229.8899999999999,financial_assistance,Greensboro
 STRMU $,2025-09-01,5879.88,financial_assistance,Greensboro
 STRMU $,2025-10-01,2614.5,financial_assistance,Greensboro
 STRMU $,2025-11-01,5724,financial_assistance,Greensboro
 STRMU $,2025-12-01,0,financial_assistance,Greensboro
 STRMU $,2026-01-01,15379.8,financial_assistance,Greensboro
 STRMU $,2026-02-01,6182.54,financial_assistance,Greensboro
-STRMU $,2026-03-01,1645.39,financial_assistance,Greensboro
+STRMU $,2026-03-01,1645.3899999999999,financial_assistance,Greensboro
 STRMU $,2026-04-01,11672.19,financial_assistance,Greensboro
 STRMU $,2026-05-01,3195,financial_assistance,Greensboro
 STRMU $,2026-06-01,38547.77,financial_assistance,Greensboro
@@ -402,8 +402,8 @@ TOTAL $,2025-10-01,12150.16,financial_assistance,Greensboro
 TOTAL $,2025-11-01,16585.75,financial_assistance,Greensboro
 TOTAL $,2025-12-01,2349.2,financial_assistance,Greensboro
 TOTAL $,2026-01-01,28205.09,financial_assistance,Greensboro
-TOTAL $,2026-02-01,25521.33,financial_assistance,Greensboro
+TOTAL $,2026-02-01,25521.329999999998,financial_assistance,Greensboro
 TOTAL $,2026-03-01,9642.240000000002,financial_assistance,Greensboro
-TOTAL $,2026-04-01,29936.78,financial_assistance,Greensboro
+TOTAL $,2026-04-01,29936.780000000002,financial_assistance,Greensboro
 TOTAL $,2026-05-01,14014.55,financial_assistance,Greensboro
 TOTAL $,2026-06-01,47500.47,financial_assistance,Greensboro

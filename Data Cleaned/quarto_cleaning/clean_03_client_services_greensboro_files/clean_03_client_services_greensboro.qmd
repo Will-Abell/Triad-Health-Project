@@ -6,15 +6,18 @@ editor: visual
 
 ```{r}
 library(tidyverse)
+library(janitor)
+library(lubridate)
 
+# create the cleaning function
 clean_one_file <- function(path) {
   
-  # pull out category name 
+# pull out category nam 
   cat_name <- basename(path) |> 
     str_replace("(?i)^gso_\\d+_", "") |> 
     str_replace("(?i)\\.csv$", "")
   
-  # read csv and fix metrics/numbers/finantial
+# read csv and fix metrics/numbers/finantial
   df <- read_csv(path, show_col_types = FALSE) |> 
     rename_with(tolower) |> 
     select(metric, matches("^[a-z]{3}[_ -]?[0-9]{2}$")) |> 
@@ -25,7 +28,7 @@ clean_one_file <- function(path) {
       values_to = "value"
     )
   
-  # create a column to identify the category
+# create a column to identify the category
   df$category <- cat_name
   df$zone <- "Greensboro"
   df$month <- my(str_replace_all(df$month, "_", "-"))
@@ -34,17 +37,22 @@ clean_one_file <- function(path) {
 }
 
 # find all matching files
-gso_files <- list.files(pattern = "(?i)^gso_.*\\.csv$", full.names = TRUE)
+gso_files <- list.files(
+  path = "../../03_client_services_greensboro",
+  pattern = "(?i)^gso_.*\\.csv$",
+  full.names = TRUE)
 
 # combine into one file
 gso_all <- map(gso_files, clean_one_file) |> list_rbind()
-colnames(gso_all)
 ```
 
 ```{r}
-# check col counts 
+# check col names 
 colnames(gso_all)
 
 # save into one csv
-write_csv(gso_all, "gso_client_services_clean.csv")
+cleaned_03 <- write_csv(gso_all, "03_gso_client_services_clean.csv")
+
+# veiw
+view(cleaned_03)
 ```
