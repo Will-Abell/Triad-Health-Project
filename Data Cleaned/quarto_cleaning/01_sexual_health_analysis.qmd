@@ -15,17 +15,17 @@ library(tidyverse)
 
 ```{r}
 board <- read.csv(
-  "Data Cleaned/01_sexual_health_wellness/shw_1_board_report_data.csv",
+  "../01_sexual_health_wellness/shw_1_board_report_data.csv",
   check.names = FALSE
 )
 
 outreach <- read.csv(
-  "Data Cleaned/01_sexual_health_wellness/shw_2_outreach.csv",
+  "../01_sexual_health_wellness/shw_2_outreach.csv",
   check.names = FALSE
 )
 
 testing <- read.csv(
-  "Data Cleaned/01_sexual_health_wellness/shw_3_testing.csv",
+  "../01_sexual_health_wellness/shw_3_testing.csv",
   check.names = FALSE
 )
 
