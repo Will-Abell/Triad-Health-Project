@@ -1,0 +1,55 @@
+---
+title: "clean_04_client_services_high_point"
+format: pdf
+editor: visual
+---
+```{r}
+library(tidyverse)
+library(janitor)
+library(lubridate)
+
+clean_one_hp_file <- function(path) {
+  
+  # category name
+  cat_name <- basename(path) |> 
+    str_replace("(?i)^hp_\\d+_", "") |> 
+    str_replace("(?i)\\.csv$", "")
+  
+  # Read CSV 
+  df <- read_csv(path, show_col_types = FALSE) |> 
+    rename_with(tolower) |> 
+    select(metric, matches("^[a-z]{3}[_ -]?[0-9]{2}$")) |> 
+    mutate(across(-metric, ~ parse_number(as.character(.x)))) |> 
+    pivot_longer(
+      cols = -metric, 
+      names_to = "month", 
+      values_to = "value"
+    )
+  
+  # columns
+  df$category <- cat_name
+  df$zone <- "High Point"
+  df$month <- my(str_replace_all(df$month, "_", "-"))
+  
+  return(df)
+}
+
+# all csvs 
+hp_files <- list.files(
+  path = "../04_client_services_high_point", 
+  pattern = "hp_.*\\.csv$", 
+  full.names = TRUE
+)
+
+# put them all together
+hp_all <- map(hp_files, clean_one_hp_file) |> list_rbind()
+
+# export
+write_csv(hp_all, file.path("04_client_services_high_point", "04_hp_client_services_clean.csv"))
+
+# view
+folder_04_clean <- read_csv(file.path("04_client_services_high_point", "04_hp_client_services_clean.csv"))
+
+view(folder_04_clean)
+```
+
