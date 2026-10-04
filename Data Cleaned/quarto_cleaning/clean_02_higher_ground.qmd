@@ -4,3 +4,88 @@ format: pdf
 editor: visual
 ---
 
+```{r}
+
+#read in csv file
+higher_ground <- read.csv("~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground.csv")
+
+```
+
+```{r}
+
+unique<-lapply(higher_ground, unique)
+unique
+```
+```{r}
+#check na values
+colSums(is.na(higher_ground))
+
+```
+
+```{r}
+#convert all string NA values to true NA
+higher_ground[higher_ground == "NA" | higher_ground == NA] <- NA
+
+
+```
+```{r}
+colSums((is.na(higher_ground)))
+
+```
+```{r}
+colnames(higher_ground)
+
+```
+```{r}
+#reshape data
+library(tidyverse)
+#choose columns that end in numbers
+#these are the date columns
+#make the dates into their own column
+higher_ground_reshaped<-
+  higher_ground|>
+  pivot_longer(
+    cols = matches("\\d$"), 
+    names_to = "Date",
+    values_to = "Value"
+  )|>
+  
+#make the metrics into the column names
+pivot_wider(
+  id_cols = c(Date),
+  names_from = Metric,
+  values_from = c(Value, TOTALS),
+)
+
+```
+
+```{r}
+head(higher_ground_reshaped)
+
+```
+```{r}
+print(colSums(is.na(higher_ground_reshaped)))
+lapply(higher_ground_reshaped, unique)
+
+```
+```{r}
+library(janitor)
+#make names consistent
+#convert Month.year to date
+#sort by date
+higher_ground_names<-higher_ground_reshaped|>
+  clean_names()|>
+  mutate(date = my(date))|>
+  arrange(date)
+
+```
+```{r}
+head(higher_ground_names)
+colnames(higher_ground_names)
+
+```
+```{r}
+#save cleaned csv file
+write.csv(higher_ground_names, "~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv", row.names = FALSE)
+
+```
