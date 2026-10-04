@@ -1,0 +1,511 @@
+---
+title: "Folder 01 Sexual Health Wellness Analysis"
+subtitle: Duke Fall 2026 Triad Health Project 
+author: Susan Li 
+format: 
+  pdf:
+    toc: false
+editor: 
+  mode: source
+---
+
+```{r}
+library(tidyverse) 
+```
+
+```{r}
+board <- read.csv(
+  "Data Cleaned/01_sexual_health_wellness/shw_1_board_report_data.csv",
+  check.names = FALSE
+)
+
+outreach <- read.csv(
+  "Data Cleaned/01_sexual_health_wellness/shw_2_outreach.csv",
+  check.names = FALSE
+)
+
+testing <- read.csv(
+  "Data Cleaned/01_sexual_health_wellness/shw_3_testing.csv",
+  check.names = FALSE
+)
+
+months <- c(
+  "Jul 25", "Aug 25", "Sep 25", "Oct 25",
+  "Nov 25", "Dec 25", "Jan 26", "Feb 26",
+  "Mar 26", "Apr 26", "May 26", "Jun 26"
+)
+```
+
+```{r}
+patients <- as.numeric(
+  unlist(
+    testing[testing$Metric == "Total Patients for the Month", 2:13]
+  )
+)
+
+sti_tests <- as.numeric(
+  unlist(
+    testing[testing$Metric == "Total STI Tests", 2:13]
+  )
+)
+
+condoms <- as.numeric(
+  unlist(
+    board[board$Metric == "Condoms Distributed", 2:13]
+  )
+)
+
+community_events <- as.numeric(
+  unlist(
+    outreach[outreach$Metric == "Community Event (Tabling)", 2:13]
+  )
+)
+
+prep_referrals <- as.numeric(
+  unlist(
+    testing[testing$Metric == "Referred to PrEP", 2:13]
+  )
+)
+
+monthly <- data.frame(
+  month = factor(months, levels = months),
+  patients = patients,
+  sti_tests = sti_tests,
+  condoms = condoms,
+  community_events = community_events,
+  prep_referrals = prep_referrals
+)
+
+knitr::kable(monthly)
+```
+
+```{r}
+ggplot(monthly, aes(x = month, y = patients, group = 1)) +
+  geom_line(color = "steelblue") +
+  geom_point(color = "steelblue", size = 3) +
+  labs(
+    title = "Monthly patient counts",
+    x = "Month",
+    y = "Reported patients"
+  ) +
+  expand_limits(y = 0) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+Reported patient counts were the lowest in December at 73 and highest in March 
+at 166. These counts describe monthly service activity. Pateients who return in 
+different months might be counted more than once across the year. 
+
+```{r}
+ggplot(monthly, aes(x = month, y = sti_tests)) +
+  geom_col(fill = "steelblue") +
+  labs(
+    title = "Monthly STI testing",
+    x = "Month",
+    y = "Reported STI tests"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+THP reported 7,024 total STI tests across the year. Testing was lowest in 
+December at 325 and highest in July at 769. These are testing counts, not 
+counts of positive results.
+
+```{r}
+ggplot(monthly, aes(x = month, y = condoms)) +
+  geom_col(fill = "darkorange") +
+  labs(
+    title = "Monthly condom distribution",
+    x = "Month",
+    y = "Condoms distributed"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+THP distributed 32,822 condoms across the year. Distribution was highest in 
+June at 5,302 and lowest in September at 1,670.
+
+```{r}
+ggplot(monthly, aes(x = month, y = community_events)) +
+  geom_col(fill = "mediumpurple") +
+  labs(
+    title = "Monthly community tabling events",
+    x = "Month",
+    y = "Number of events"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+THP reported 40 community tabling events across the year. June had the most 
+events, with 10, while November and December had none reported. Event counts do 
+not show how many people were reached.
+
+```{r}
+ggplot(monthly, aes(x = month, y = prep_referrals)) +
+  geom_col(fill = "seagreen") +
+  labs(
+    title = "Monthly PrEP referrals",
+    x = "Month",
+    y = "Reported referrals"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+THP reported 923 PrEP referrals across the year. Referrals were highest in 
+March at 109. The data do not show how many referrals resulted in appointments 
+or treatment initiation.
+
+
+
+{{< pagebreak >}}
+
+
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+month_order <- c(
+  "Jul-25", "Aug-25", "Sep-25", "Oct-25",
+  "Nov-25", "Dec-25", "Jan-26", "Feb-26",
+  "Mar-26", "Apr-26", "May-26", "Jun-26"
+)
+
+testing_long <- testing |>
+  pivot_longer(
+    cols = all_of(month_order),
+    names_to = "month",
+    values_to = "count"
+  ) |>
+  mutate(month = factor(month, levels = month_order))
+
+outreach_long <- outreach |>
+  pivot_longer(
+    cols = all_of(month_order),
+    names_to = "month",
+    values_to = "count"
+  ) |>
+  mutate(month = factor(month, levels = month_order))
+
+board_long <- board |>
+  pivot_longer(
+    cols = all_of(month_order),
+    names_to = "month",
+    values_to = "count"
+  ) |>
+  mutate(month = factor(month, levels = month_order))
+
+theme_set(theme_minimal(base_size = 12))
+```
+
+```{r}
+#| fig-width: 11
+#| fig-height: 8
+
+test_types <- c(
+  "HIV Tests",
+  "Syphilis Tests",
+  "Gonorrhea Tests",
+  "Chlamydia Tests",
+  "Hep B Test",
+  "Hep C Tests",
+  "Pregnancy Tests",
+  "Extra Genital Testing /Oral",
+  "Extra Genital Testing /Rectal"
+)
+
+tests_by_type <- testing_long |>
+  filter(Metric %in% test_types)
+
+ggplot(
+  tests_by_type,
+  aes(x = month, y = count, group = 1)
+) +
+  geom_line(color = "steelblue", linewidth = 0.8) +
+  geom_point(color = "steelblue", size = 2) +
+  facet_wrap(~ Metric, scales = "free_y", ncol = 3) +
+  expand_limits(y = 0) +
+  labs(
+    title = "Monthly patterns differ across test types",
+    subtitle = "Vertical scales differ across panels; compare trends within each panel",
+    x = NULL,
+    y = "Reported tests"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 90, hjust = 1),
+    panel.grid.minor = element_blank()
+  )
+```
+Several common tests decline toward December and then recover. Gonorrhea and 
+chlamydia have identical monthly counts, which might reflect paried testing. 
+Confirm that with THP. Pregnancy and hepatitis B testing following different 
+patterns. 
+
+```{r}
+#| fig-width: 10
+#| fig-height: 6
+
+test_totals <- tests_by_type |>
+  group_by(Metric) |>
+  summarise(total = sum(count), .groups = "drop")
+
+ggplot(
+  test_totals,
+  aes(x = reorder(Metric, total), y = total)
+) +
+  geom_col(fill = "steelblue") +
+  geom_text(aes(label = total), hjust = -0.15) +
+  coord_flip() +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Reported testing volume by category",
+    subtitle = "July 2025–June 2026",
+    x = NULL,
+    y = "Reported tests"
+  )
+```
+Some test categories might overlap. For example, specimen-site categories 
+might overlap with infection-specific tests. Do not add these categories 
+togetehr to calculate unique tests or patients until THP confirms the 
+definitions. 
+
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+
+gender_data <- testing_long |>
+  filter(
+    Metric %in% c(
+      "Male",
+      "Female",
+      "Gender Expansive Members",
+      "Unknown Gender"
+    )
+  ) |>
+  group_by(month) |>
+  mutate(percentage = count / sum(count)) |>
+  ungroup()
+
+ggplot(
+  gender_data,
+  aes(x = month, y = percentage, fill = Metric)
+) +
+  geom_col() +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(
+    values = c(
+      "Male" = "#237A83",
+      "Female" = "#72549A",
+      "Gender Expansive Members" = "#D89B36",
+      "Unknown Gender" = "#AAAAAA"
+    )
+  ) +
+  labs(
+    title = "Reported gender composition across months",
+    subtitle = "Percentages use the sum of reported gender categories each month",
+    x = NULL,
+    y = "Share of reported gender counts",
+    fill = "Recorded category"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+```
+```{r}
+gender_summary <- gender_data |>
+  group_by(Metric) |>
+  summarise(total = sum(count), .groups = "drop") |>
+  mutate(
+    share = scales::percent(total / sum(total), accuracy = 0.1)
+  )
+
+knitr::kable(
+  gender_summary,
+  col.names = c("Recorded gender category", "Count", "Share")
+)
+```
+Male and female categories account for most reported counts, but their relative 
+shares vary. These are the dataset's recorded categories. The annual counts 
+might include people returning in different months. 
+
+```{r}
+#| fig-width: 10
+#| fig-height: 9
+
+race_names <- c(
+  "Arabic", "Asian", "Asian/Hispanic", "Asian/British",
+  "Black", "Black/Asian", "Black/Hawaiian",
+  "Black/Hispanic", "Black/American Indian",
+  "Hispanic", "Hispanic/Other", "Hispanic/Greek",
+  "Multi/Hispanic", "American Indian",
+  "American Indian/Hispanic",
+  "American Indian/Alaska Native",
+  "Hawaiian/Hispanic", "Hawaiian/Pacific Isles",
+  "Hawaiian/Pacific Isles/Black",
+  "Multi-Racial", "White", "White/Asian",
+  "White/Black", "White/Black/Asian",
+  "White/Black/Hispanic", "White/Hispanic",
+  "White/American Indian",
+  "Other (not specified)", "Unknown Race"
+)
+
+race_totals <- testing_long |>
+  filter(Metric %in% race_names) |>
+  group_by(Metric) |>
+  summarise(total = sum(count), .groups = "drop") |>
+  filter(total > 0)
+
+ggplot(
+  race_totals,
+  aes(x = reorder(Metric, total), y = total)
+) +
+  geom_col(fill = "#237A83") +
+  geom_text(aes(label = total), hjust = -0.15, size = 3) +
+  coord_flip() +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  labs(
+    title = "Reported counts by race category",
+    subtitle = "Original dataset labels; categories with zero counts are omitted",
+    x = NULL,
+    y = "Sum of monthly reported counts"
+  )
+```
+The Black category has the largest reported count, followed by White. This 
+describes THP's reported service population. It does not establish which grouph 
+have higher infection rates or whether services reach groups proportionally to 
+regional need. 
+*** The labels mix race, ethnicity, and other descriptors. 
+
+```{r}
+#| fig-width: 10
+#| fig-height: 6
+
+education <- outreach_long |>
+  filter(
+    Metric %in% c(
+      "Health Education Sessions: HIV Seminars & Health Fairs",
+      "# of individuals that attended HIV Seminars & Health Fairs"
+    )
+  ) |>
+  mutate(
+    measure = if_else(
+      Metric == "Health Education Sessions: HIV Seminars & Health Fairs",
+      "Education sessions",
+      "Reported attendance"
+    )
+  )
+
+ggplot(education, aes(x = month, y = count)) +
+  geom_col(fill = "mediumpurple") +
+  geom_text(aes(label = count), vjust = -0.4, size = 3) +
+  facet_wrap(~ measure, ncol = 1, scales = "free_y") +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.2))
+  ) +
+  labs(
+    title = "More sessions did not always mean higher attendance",
+    subtitle = "Panels have different vertical scales",
+    x = NULL,
+    y = "Reported count"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+
+education_monthly <- education |>
+  select(month, measure, count) |>
+  pivot_wider(names_from = measure, values_from = count) |>
+  mutate(
+    attendance_per_session =
+      `Reported attendance` / `Education sessions`
+  )
+
+ggplot(
+  education_monthly,
+  aes(x = month, y = attendance_per_session)
+) +
+  geom_col(fill = "#72549A") +
+  geom_text(
+    aes(label = round(attendance_per_session, 1)),
+    vjust = -0.4
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.2))
+  ) +
+  labs(
+    title = "Reported attendance per education session varied",
+    x = NULL,
+    y = "Reported attendance ÷ sessions"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+January had three sessions and three reproted attendees, which give a ratio of 
+1 per session. March had two sessions and 21 reported attendees, which give 
+10.5 per session. The ratio represents average attendance only if the 
+attendance and session counts cover the same events and attendance is recorded 
+consistently. 
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+
+condom_data <- board_long |>
+  filter(Metric == "Condoms Distributed") |>
+  select(month, condoms = count)
+
+event_data <- outreach_long |>
+  filter(Metric == "Community Event (Tabling)") |>
+  select(month, events = count)
+
+condoms_and_events <- left_join(
+  condom_data,
+  event_data,
+  by = "month"
+)
+
+ggplot(
+  condoms_and_events,
+  aes(x = events, y = condoms)
+) +
+  geom_point(color = "#C87932", size = 3) +
+  geom_text(
+    aes(label = month),
+    vjust = -0.7,
+    size = 3,
+    check_overlap = TRUE
+  ) +
+  scale_y_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0.1, 0.15))
+  ) +
+  labs(
+    title = "Do months with more community events distribute more condoms?",
+    subtitle = "Each point represents one month",
+    x = "Community tabling events",
+    y = "Condoms distributed"
+  )
+```
+June have the most community events with the most condoms distributed. 
+However, November and December still report condom distribution despite having 
+no community tabling events. This suggests distribution also occurs through 
+other channels, or the measures cover different activities, which is something 
+we need to confirm with THP. 
+
+
+
+
+
+
