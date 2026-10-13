@@ -1,0 +1,110 @@
+---
+title: "Will Initial Visualizations"
+format: html
+---
+
+```{r}
+source(knitr::purl(
+  "/Users/willabell/Triad-Health-Project/Data Cleaned/quarto_cleaning/clean_06_dashboard.qmd",
+  output = tempfile(fileext = ".R"),
+  quiet  = TRUE
+))
+# ---- Pick the table ----
+prev <- all_gso_prev   # or all_hp_prev
+
+# ---- Short, ordered outcome labels for panel titles ----
+prev <- prev |>
+  mutate(outcome = case_when(
+    str_detect(outcome_being_tracked, regex("persons tested", ignore_case = TRUE)) ~ "Total persons tested",
+    str_detect(outcome_being_tracked, regex("hiv",            ignore_case = TRUE)) ~ "HIV tests",
+    str_detect(outcome_being_tracked, regex("syphilis",       ignore_case = TRUE)) ~ "Syphilis tests",
+    str_detect(outcome_being_tracked, regex("gonorrhea",      ignore_case = TRUE)) ~ "Gonorrhea tests",
+    str_detect(outcome_being_tracked, regex("chlamydia",      ignore_case = TRUE)) ~ "Chlamydia tests",
+    str_detect(outcome_being_tracked, regex("condoms given",  ignore_case = TRUE)) ~ "Condoms given",
+    str_detect(outcome_being_tracked, regex("outreach events",ignore_case = TRUE)) ~ "Outreach events",
+    str_detect(outcome_being_tracked, regex("condom stations",ignore_case = TRUE)) ~ "Condom stations"
+  ),
+  outcome = factor(outcome, levels = c("Total persons tested", "HIV tests", "Syphilis tests",
+                                       "Gonorrhea tests", "Chlamydia tests", "Condoms given",
+                                       "Outreach events", "Condom stations")))
+```
+
+```{r}
+# Monthly counts, one panel per outcome
+prev |>
+  ggplot(aes(report_month, month)) +
+  geom_col(fill = "#C4343B", width = 20) +
+  geom_text(aes(label = scales::comma(month)), vjust = -0.4, size = 2.8) +
+  facet_wrap(~ outcome, scales = "free_y", ncol = 2) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Prevention & Outreach: monthly counts", x = NULL, y = "Count") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#Monthly positives (the four testing outcomes)
+prev |>
+  filter(!is.na(month_positives)) |>
+  ggplot(aes(report_month, month_positives)) +
+  geom_col(fill = "#6B1453", width = 20) +
+  geom_text(aes(label = month_positives), vjust = -0.4, size = 2.8) +
+  facet_wrap(~ outcome, ncol = 2) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Prevention & Outreach: monthly positives", x = NULL, y = "Positives") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+# The label on the last point is the year-to-date sum
+prev |>
+  ggplot(aes(report_month, ytd)) +
+  geom_line(colour = "#6B1453", linewidth = 0.8) +
+  geom_point(colour = "#C4343B") +
+  geom_text(aes(label = scales::comma(ytd)), vjust = -0.8, size = 2.5) +
+  facet_wrap(~ outcome, scales = "free_y", ncol = 2) +
+  coord_cartesian(clip = "off") +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(labels = scales::comma, limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Prevention & Outreach: year-to-date totals", x = NULL, y = "YTD total") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#Year-to-date positives
+prev |>
+  filter(!is.na(ytd_positives)) |>
+  ggplot(aes(report_month, ytd_positives)) +
+  geom_step(colour = "#6B1453", linewidth = 0.8) +
+  geom_point(colour = "#C4343B") +
+  geom_text(data = \(d) slice_max(d, report_month, by = outcome),
+            aes(label = ytd_positives), vjust = -0.8, size = 3) +
+  facet_wrap(~ outcome, ncol = 2) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Prevention & Outreach: year-to-date positives", x = NULL, y = "YTD positives") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#Year-to-date sums as a table
+prev |>
+  filter(report_month == max(report_month),
+         !is.na(ytd_positives)) |>
+  transmute(outcome,
+            ytd_total     = ytd,
+            ytd_positives,
+            positivity    = scales::percent(ytd_positives / ytd, accuracy = 0.1)) |>
+  arrange(outcome)
+```
+
+```{r}
+#YTD Condom Outcomes
+prev |>
+  filter(report_month == max(report_month),
+         is.na(ytd_positives)) |>
+  transmute(outcome, ytd_total = ytd) |>
+  arrange(outcome)
+```

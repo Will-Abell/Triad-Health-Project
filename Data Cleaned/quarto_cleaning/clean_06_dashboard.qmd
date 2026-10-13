@@ -5,6 +5,10 @@ editor: visual
 ---
 
 ```{r}
+# ---- Setup ----
+# Root folder for the cleaned dashboard exports.
+# Strings in na_vals are read in as NA. That includes "#REF!", which comes
+# from broken spreadsheet formulas in the source Excel/Sheets files.
 dash_dir <- "/Users/willabell/Triad-Health-Project/Data Cleaned/06_dashboard"
 na_vals  <- c("", "NA", "N/A", "n/a", "#REF!")
 library(tidyverse)
@@ -53,6 +57,13 @@ pub_hp_add   <- read_csv(paste0(p, "public_data/dashboard_public_data_high_point
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_shw <- all_shw |>
   clean_names() |>
   mutate(report_month = my(report_month),
@@ -63,6 +74,13 @@ all_shw <- all_shw |>
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_hg <- all_hg |>
   clean_names() |>
   mutate(report_month = my(report_month),
@@ -73,6 +91,13 @@ all_hg <- all_hg |>
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_adv <- all_adv |>
   clean_names() |>
   mutate(report_month = my(report_month),
@@ -83,6 +108,13 @@ all_adv <- all_adv |>
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_gso_prev <- all_gso_prev |>
   clean_names() |>
   mutate(report_month = my(report_month),
@@ -97,6 +129,13 @@ all_gso_prev <- all_gso_prev |>
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_hp_prev <- all_hp_prev |>
   clean_names() |>
   mutate(report_month = my(report_month),
@@ -111,6 +150,13 @@ all_hp_prev <- all_hp_prev |>
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_gso_care <- all_gso_care |>
   clean_names() |>
   mutate(report_month = my(report_month),
@@ -121,6 +167,13 @@ all_gso_care <- all_gso_care |>
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_hp_care <- all_hp_care |>
   clean_names() |>
   mutate(report_month = my(report_month),
@@ -131,97 +184,18 @@ all_hp_care <- all_hp_care |>
 ```
 
 ```{r}
+# Standard cleaning for count-only tables:
+#  - clean_names(): snake_case headers
+#  - my(): parse "Month Year" text into a Date (1st of the month)
+#  - str_squish(): trim/collapse whitespace so outcome labels match across months
+#  - to_num on month & ytd counts
+#  - drop rows where both counts are missing (blank spacer/header rows)
+#  - sort chronologically
 all_hp_add <- all_hp_add |>
   clean_names() |>
   mutate(report_month = my(report_month),
          outcome_being_tracked = str_squish(outcome_being_tracked),
          across(c(month, ytd), to_num)) |>
-  filter(!is.na(month) | !is.na(ytd)) |>
-  arrange(report_month)
-```
-
-```{r}
-pub_shw <- pub_shw |>
-  clean_names() |>
-  mutate(report_month = my(report_month),
-         outcome_being_tracked = str_squish(outcome_being_tracked),
-         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
-  filter(!is.na(month) | !is.na(ytd)) |>
-  arrange(report_month)
-```
-
-```{r}
-pub_hg <- pub_hg |>
-  clean_names() |>
-  mutate(report_month = my(report_month),
-         outcome_being_tracked = str_squish(outcome_being_tracked),
-         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
-  filter(!is.na(month) | !is.na(ytd)) |>
-  arrange(report_month)
-```
-
-```{r}
-pub_gso_prev <- pub_gso_prev |>
-  clean_names() |>
-  mutate(report_month = my(report_month),
-         outcome_being_tracked = str_squish(outcome_being_tracked)) |>
-  separate_wider_delim(month, "/", names = c("month", "month_positives"),
-                       too_few = "align_start", too_many = "drop") |>
-  separate_wider_delim(ytd, "/", names = c("ytd", "ytd_positives"),
-                       too_few = "align_start", too_many = "drop") |>
-  separate_wider_delim(month_previous_year, "/",
-                       names = c("month_previous_year", "month_previous_year_positives"),
-                       too_few = "align_start", too_many = "drop") |>
-  mutate(across(c(month, month_positives, ytd, ytd_positives,
-                  month_previous_year, month_previous_year_positives), to_num)) |>
-  filter(!is.na(month) | !is.na(ytd)) |>
-  arrange(report_month)
-```
-
-```{r}
-pub_hp_prev <- pub_hp_prev |>
-  clean_names() |>
-  mutate(report_month = my(report_month),
-         outcome_being_tracked = str_squish(outcome_being_tracked)) |>
-  separate_wider_delim(month, "/", names = c("month", "month_positives"),
-                       too_few = "align_start", too_many = "drop") |>
-  separate_wider_delim(ytd, "/", names = c("ytd", "ytd_positives"),
-                       too_few = "align_start", too_many = "drop") |>
-  separate_wider_delim(month_previous_year, "/",
-                       names = c("month_previous_year", "month_previous_year_positives"),
-                       too_few = "align_start", too_many = "drop") |>
-  mutate(across(c(month, month_positives, ytd, ytd_positives,
-                  month_previous_year, month_previous_year_positives), to_num)) |>
-  filter(!is.na(month) | !is.na(ytd)) |>
-  arrange(report_month)
-```
-
-```{r}
-pub_gso_care <- pub_gso_care |>
-  clean_names() |>
-  mutate(report_month = my(report_month),
-         outcome_being_tracked = str_squish(outcome_being_tracked),
-         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
-  filter(!is.na(month) | !is.na(ytd)) |>
-  arrange(report_month)
-```
-
-```{r}
-pub_hp_care <- pub_hp_care |>
-  clean_names() |>
-  mutate(report_month = my(report_month),
-         outcome_being_tracked = str_squish(outcome_being_tracked),
-         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
-  filter(!is.na(month) | !is.na(ytd)) |>
-  arrange(report_month)
-```
-
-```{r}
-pub_hp_add <- pub_hp_add |>
-  clean_names() |>
-  mutate(report_month = my(report_month),
-         outcome_being_tracked = str_squish(outcome_being_tracked),
-         across(any_of(c("month", "ytd", "month_previous_year")), to_num)) |>
   filter(!is.na(month) | !is.na(ytd)) |>
   arrange(report_month)
 ```
