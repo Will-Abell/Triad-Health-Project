@@ -4,3 +4,125 @@ format: pdf
 editor: visual
 ---
 
+```{r}
+library(tidyverse)
+#reshape data function
+reshape<-function(dataframe){
+
+result<-dataframe|>
+  pivot_longer(
+    cols = matches("\\d$"), 
+    names_to = "Date",
+    values_to = "Value"
+  )|>
+  
+#make the metrics into the column names
+pivot_wider(
+  id_cols = c(Date),
+  names_from = Metric,
+  values_from = c(Value, TOTALS),
+)
+return(result)
+
+  
+}
+
+```
+```{r}
+#read in data
+hp_gso_1<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/hp_gso_1_caseload.csv")
+hp_gso_2<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/hp_gso_2_contacts.csv")
+hp_gso_3<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/hp_gso_3_referrals.csv")
+hp_gso_4<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/hp_gso_4_service_coordination.csv")
+hp_gso_5<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/hp_gso_5_services.csv")
+hp_gso_6<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/hp_gso_6_financial_assistance.csv")
+
+
+```
+
+```{r}
+#apply reshape function
+reshaped_1<-reshape(hp_gso_1)
+reshaped_2<-reshape(hp_gso_2)
+reshaped_3<-reshape(hp_gso_3)
+reshaped_4<-reshape(hp_gso_4)
+reshaped_5<-reshape(hp_gso_5)
+reshaped_6<-reshape(hp_gso_6)
+
+```
+```{r}
+#check na and unique values
+print(colSums(is.na(reshaped_1)))
+lapply(reshaped_1, unique)
+
+```
+```{r}
+#check na and unique values
+print(colSums(is.na(reshaped_2)))
+lapply(reshaped_2, unique)
+
+
+```
+```{r}
+#check na and unique values
+print(colSums(is.na(reshaped_3)))
+lapply(reshaped_3, unique)
+
+```
+```{r}
+#check na and unique values
+print(colSums(is.na(reshaped_4)))
+lapply(reshaped_4, unique)
+
+```
+```{r}
+#check na and unique values
+print(colSums(is.na(reshaped_5)))
+lapply(reshaped_5, unique)
+
+```
+```{r}
+#check na and unique values
+print(colSums(is.na(reshaped_6)))
+lapply(reshaped_6, unique)
+
+```
+```{r}
+#convert month.year to dates and clean variable names
+library(janitor)
+#sort by date
+clean_and_sort<-function(data){
+  data<-data|>
+  clean_names()|>
+  mutate(date = my(date))|>
+  arrange(date)
+  
+  return(data)
+}
+
+
+```
+```{r}
+cleaned_1<-clean_and_sort(reshaped_1)
+cleaned_2<-clean_and_sort(reshaped_2)
+cleaned_3<-clean_and_sort(reshaped_3)
+cleaned_4<-clean_and_sort(reshaped_4)
+cleaned_5<-clean_and_sort(reshaped_5)
+cleaned_6<-clean_and_sort(reshaped_6)
+
+```
+
+```{r}
+#save cleaned csv file
+write.csv(cleaned_1, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_1_caseload.csv", row.names = FALSE)
+
+write.csv(cleaned_2, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_2_contacts.csv", row.names = FALSE)
+
+write.csv(cleaned_3, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_3_contacts.csv", row.names = FALSE)
+
+write.csv(cleaned_4, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_4_service_coordination.csv", row.names = FALSE)
+
+write.csv(cleaned_5, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_5_services.csv", row.names = FALSE)
+
+write.csv(cleaned_6, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_6_financial_assistance.csv", row.names = FALSE)
+```

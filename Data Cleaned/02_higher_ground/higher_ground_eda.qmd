@@ -1,0 +1,156 @@
+---
+title: "higher_ground_EDA"
+author: "Morgan Kay"
+format: html
+editor: visual
+---
+
+```{r}
+higher_ground_clean<-read.csv('~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv')
+```
+
+```{r}
+colnames(higher_ground_clean)
+```
+
+```{r}
+library(tidyverse)
+ggplot(higher_ground_clean, aes(x = value_meals_served)) +
+  geom_histogram(bins = 30, fill = "skyblue", color = "white") +
+  labs(title = "Distribution of meals served", x = "Value", y = "Count")
+```
+
+```{r}
+head(higher_ground_clean$totals_number_of_individuals_participating_in_support_groups)
+
+```
+
+```{r}
+head(higher_ground_clean$value_support_group_sessions)
+
+```
+
+```{r}
+head(higher_ground_clean$totals_affected_individuals_attending_session)
+```
+
+```{r}
+head(higher_ground_clean)
+```
+
+```{r}
+ggplot(higher_ground_clean, aes(y = value_male_members))+
+geom_boxplot()
+  
+```
+
+```{r}
+ggplot(higher_ground_clean, aes(y = value_female_members))+
+  geom_boxplot()
+```
+
+```{r}
+library(tidyverse)
+
+# Numeric columns you want to plot
+cols <- c("value_number_of_individuals_participating_in_support_groups", "value_therapeutic_or_recreational_sessions")
+
+higher_ground_clean |>
+  pivot_longer(
+    cols = all_of(cols),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 30, fill = "skyblue", color = "white", na.rm = TRUE) +
+  facet_wrap(~ variable, scales = "free",
+             labeller = as_labeller(c(
+               value_number_of_individuals_participating_in_support_groups="Number in Support Groups", 
+               value_therapeutic_or_recreational_sessions = "Therepeutic/Recreational Sessions"
+               
+             ))        
+             )
+```
+
+```{r}
+cols<-c('value_african_american_members', 'value_white_members', 'value_latinx_members', 'value_other_race_ethnicity_members')
+higher_ground_clean |>
+  pivot_longer(
+    cols = all_of(cols),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  ggplot(aes(x = "", y = value)) +
+  geom_boxplot(fill = "skyblue", na.rm = TRUE) +
+  facet_wrap(~ variable, scales = "free_y",
+             labeller = as_labeller(c(
+               value_african_american_members = "African American Members", 
+               value_white_members = "White Members", 
+               value_latinx_members = "Latinx Members",
+               value_other_race_ethnicity_members = "Other race/ethncity members"
+               ))
+             ) +
+  labs(title = "Distributions of Races and Ethnicities", x = NULL, y = "Value")
+```
+
+```{r}
+cols<-c('value_affected_individuals_attending_session', 'value_volunteers_attending_session', 'value_facilitators_attending_session', 'value_thp_staff_attending_session' )
+higher_ground_clean |>
+  pivot_longer(
+    cols = all_of(cols),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  ggplot(aes(x = "", y = value)) +
+  geom_boxplot(fill = "skyblue", na.rm = TRUE) +
+  facet_wrap(~ variable, scales = "free_y",
+             labeller = as_labeller(c(
+               value_affected_individuals_attending_session = "Affected People Attending Session", value_volunteers_attending_session = "Volunteers Attending Session", value_facilitators_attending_session="Facilitators Attending Session", 
+               value_thp_staff_attending_session='THP Staff Attending Session'
+              
+             ))
+  ) +
+  labs(title = "Distributions of Attending Sessions and Hours", x = NULL, y = "Value")+
+   theme(strip.text = element_text(size = 8))
+```
+
+```{r}
+cols<-c( 'value_volunteer_hours', 'value_facilitator_hours')
+higher_ground_clean |>
+  pivot_longer(
+    cols = all_of(cols),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  ggplot(aes(x = "", y = value)) +
+  geom_boxplot(fill = "skyblue", na.rm = TRUE) +
+  facet_wrap(~ variable, scales = "free_y",
+             labeller = as_labeller(c(
+              
+               value_volunteer_hours= "Volunteer Hours", 
+               value_facilitator_hours="Facilitator Hours"
+             ))
+  ) +
+  labs(title = "Distributions of Hours", x = NULL, y = "Value")
+```
+
+```{r}
+cols<-c( 'value_loads_of_laundry_done', 'value_estimated_gift_in_kind_food', 'value_estimated_gift_in_kind_non_food')
+higher_ground_clean |>
+  pivot_longer(
+    cols = all_of(cols),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  ggplot(aes(x = "", y = value)) +
+  geom_boxplot(fill = "skyblue", na.rm = TRUE) +
+  facet_wrap(~ variable, scales = "free_y",
+             labeller = as_labeller(c(
+               
+               value_loads_of_laundry_done= "Loads of Laundry Done", 
+               value_estimated_gift_in_kind_food = "Gift in Kind Food", value_estimated_gift_in_kind_non_food="Git in Kind Non-food"
+             ))
+  ) +
+  labs(title = "Distributions of laundry and gifts", x = NULL, y = "Value")+
+  theme(strip.text = element_text(size = 6))
+```
