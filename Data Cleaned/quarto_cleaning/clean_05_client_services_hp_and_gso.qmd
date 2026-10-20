@@ -28,6 +28,7 @@ return(result)
 }
 
 ```
+
 ```{r}
 #read in data
 hp_gso_1<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/hp_gso_1_caseload.csv")
@@ -50,12 +51,14 @@ reshaped_5<-reshape(hp_gso_5)
 reshaped_6<-reshape(hp_gso_6)
 
 ```
+
 ```{r}
 #check na and unique values
 print(colSums(is.na(reshaped_1)))
 lapply(reshaped_1, unique)
 
 ```
+
 ```{r}
 #check na and unique values
 print(colSums(is.na(reshaped_2)))
@@ -63,30 +66,35 @@ lapply(reshaped_2, unique)
 
 
 ```
+
 ```{r}
 #check na and unique values
 print(colSums(is.na(reshaped_3)))
 lapply(reshaped_3, unique)
 
 ```
+
 ```{r}
 #check na and unique values
 print(colSums(is.na(reshaped_4)))
 lapply(reshaped_4, unique)
 
 ```
+
 ```{r}
 #check na and unique values
 print(colSums(is.na(reshaped_5)))
 lapply(reshaped_5, unique)
 
 ```
+
 ```{r}
 #check na and unique values
 print(colSums(is.na(reshaped_6)))
 lapply(reshaped_6, unique)
 
 ```
+
 ```{r}
 #convert month.year to dates and clean variable names
 library(janitor)
@@ -102,6 +110,7 @@ clean_and_sort<-function(data){
 
 
 ```
+
 ```{r}
 cleaned_1<-clean_and_sort(reshaped_1)
 cleaned_2<-clean_and_sort(reshaped_2)

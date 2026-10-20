@@ -16,6 +16,7 @@ higher_ground <- read.csv("~/Triad-Health-Project/Data Cleaned/02_higher_ground/
 unique<-lapply(higher_ground, unique)
 unique
 ```
+
 ```{r}
 #check na values
 colSums(is.na(higher_ground))
@@ -28,14 +29,17 @@ higher_ground[higher_ground == "NA" | higher_ground == NA] <- NA
 
 
 ```
+
 ```{r}
 colSums((is.na(higher_ground)))
 
 ```
+
 ```{r}
 colnames(higher_ground)
 
 ```
+
 ```{r}
 #reshape data
 library(tidyverse)
@@ -63,11 +67,13 @@ pivot_wider(
 head(higher_ground_reshaped)
 
 ```
+
 ```{r}
 print(colSums(is.na(higher_ground_reshaped)))
 lapply(higher_ground_reshaped, unique)
 
 ```
+
 ```{r}
 library(janitor)
 #make names consistent
@@ -79,11 +85,13 @@ higher_ground_names<-higher_ground_reshaped|>
   arrange(date)
 
 ```
+
 ```{r}
 head(higher_ground_names)
 colnames(higher_ground_names)
 
 ```
+
 ```{r}
 #save cleaned csv file
 write.csv(higher_ground_names, "~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv", row.names = FALSE)
