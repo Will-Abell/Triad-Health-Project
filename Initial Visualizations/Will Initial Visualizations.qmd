@@ -108,3 +108,248 @@ prev |>
   transmute(outcome, ytd_total = ytd) |>
   arrange(outcome)
 ```
+
+```{r}
+library(tidyverse)
+library(readxl)
+
+goal_file <- "/Users/willabell/Triad-Health-Project/Data Cleaned/Demographic data/Agency Goal 1 - Target Population.xlsx"
+
+programs <- c("Testing", "Health Education", "Case Management", "Higher Ground",
+              "Psychosocial Support", "Treatment & Wellness")
+
+# Same x-axis style as your existing charts, fixed to the full fiscal year
+fy_x <- scale_x_date(date_breaks = "1 month", date_labels = "%b",
+                     limits = as.Date(c("2025-06-16", "2026-06-16")))
+
+read_goal <- function(sheet, fy_label, fy_start) {
+  months <- seq(as.Date(fy_start), by = "month", length.out = 12)
+  raw <- read_excel(goal_file, sheet = sheet, col_names = FALSE, col_types = "text",
+                    .name_repair = "unique_quiet")[, 1:13]
+  names(raw) <- c("label", as.character(months))
+  raw |>
+    filter(!is.na(label), label != "Agency Goal 1 - Target Population Data") |>
+    mutate(program = if_else(label %in% programs, label, NA_character_)) |>
+    fill(program) |>
+    filter(!label %in% programs) |>
+    mutate(collected  = !str_detect(label, "-"),
+           population = label |> str_remove("-.*") |> str_remove(" Population") |> str_squish()) |>
+    pivot_longer(all_of(as.character(months)), names_to = "report_month", values_to = "count") |>
+    mutate(fy = fy_label, report_month = as.Date(report_month),
+           count = if_else(collected, parse_number(count), NA_real_)) |>
+    select(fy, program, population, report_month, count)
+}
+
+goal <- bind_rows(read_goal("FY 25-26", "FY25-26", "2025-07-01"),
+                  read_goal("FY 26-27", "FY26-27", "2026-07-01")) |>
+  group_by(fy, program, population) |>
+  arrange(report_month, .by_group = TRUE) |>
+  mutate(ytd = if_else(is.na(count), NA_real_, cumsum(replace_na(count, 0)))) |>
+  ungroup() |>
+  mutate(program = factor(program, levels = programs))
+
+fy25 <- goal |>
+  filter(fy == "FY25-26") |>
+  group_by(program, population) |>
+  filter(any(count > 0, na.rm = TRUE)) |>
+  ungroup() |>
+  arrange(program, population) |>
+  mutate(outcome = fct_inorder(paste0(program, ": ", population)))
+
+nrow(goal)
+fy25 |> distinct(outcome)
+fy25 |> filter(program == "Testing") |>
+  summarise(total = sum(count), .by = population)
+```
+
+```{r}
+# Data coverage: Binary variables of whether the data was reported or not
+goal |>
+  filter(fy == "FY25-26") |>
+  mutate(status = case_when(is.na(count) ~ "Not collected / blank",
+                            count == 0   ~ "Zero",
+                            TRUE         ~ "Reported")) |>
+  ggplot(aes(report_month, population, fill = status)) +
+  geom_tile(colour = "white") +
+  facet_wrap(~ program, ncol = 2) +
+  scale_fill_manual(values = c("Reported" = "darkgreen", "Zero" = "#C4343B",
+                               "Not collected / blank" = "grey85")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  labs(title = "Agency Goal 1: data coverage, FY25-26", x = NULL, y = NULL, fill = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
+
+```{r}
+# Monthly testing by target population
+fy25 |>
+  filter(program == "Testing") |>
+  ggplot(aes(report_month, count, fill = population)) +
+  geom_col(width = 20, show.legend = FALSE) +
+  geom_text(aes(label = count), vjust = -0.4, size = 2.8) +
+  facet_wrap(~ population, ncol = 2) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Testing: monthly tests by target population", x = NULL, y = "Tests") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#Year-to-date testing by population
+fy25 |>
+  filter(program == "Testing") |>
+  ggplot(aes(report_month, ytd)) +
+  geom_line(colour = "#6B1453", linewidth = 0.8) +
+  geom_point(colour = "#C4343B") +
+  geom_text(aes(label = ytd), vjust = -0.8, size = 2.5) +
+  facet_wrap(~ population, ncol = 2) +
+  coord_cartesian(clip = "off") +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Testing: year-to-date totals by target population", x = NULL, y = "YTD total") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+fy25 |>
+  filter(program == "Testing") |>
+  mutate(share = count / sum(count), .by = report_month) |>
+  ggplot(aes(report_month, count, fill = population)) +
+  geom_col(position = "fill", width = 20) +
+  geom_text(aes(label = scales::percent(share, accuracy = 1)),
+            position = position_fill(vjust = 0.5), size = 2.6, colour = "white") +
+  scale_y_continuous(labels = scales::percent) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  labs(title = "Testing: share of target-population tests by month", x = NULL, y = NULL, fill = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#Other Agency Goal 1 programs: monthly and YTD
+
+other <- fy25 |> filter(!program %in% c("Testing", "Case Management"))
+
+other |>
+  ggplot(aes(report_month, count, fill = population)) +
+  geom_col(width = 20, show.legend = FALSE) +
+  geom_text(aes(label = count), vjust = -0.4, size = 2.8) +
+  facet_wrap(~ outcome, ncol = 2) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Health Education & Higher Ground: monthly counts", x = NULL, y = "Count") +
+  theme_minimal(base_size = 11)
+
+other |>
+  ggplot(aes(report_month, ytd)) +
+  geom_line(colour = "#6B1453", linewidth = 0.8) +
+  geom_point(colour = "#C4343B") +
+  geom_text(aes(label = ytd), vjust = -0.8, size = 2.5) +
+  facet_wrap(~ outcome, scales = "free_y", ncol = 2) +
+  coord_cartesian(clip = "off") +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Health Education & Higher Ground: year-to-date totals", x = NULL, y = "YTD total") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#Case Management caseload across both fiscal years
+goal |>
+  filter(program == "Case Management", !is.na(count)) |>
+  ggplot(aes(report_month, count)) +
+  geom_line(colour = "#6B1453", linewidth = 0.8) +
+  geom_point(colour = "#C4343B") +
+  geom_text(aes(label = count), vjust = -0.8, size = 2.5) +
+  geom_vline(xintercept = as.Date("2026-06-16"), linetype = "dotted") +
+  facet_wrap(~ population, scales = "free_y", ncol = 2) +
+  coord_cartesian(clip = "off") +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b\n%y") +
+  scale_y_continuous(expand = expansion(mult = c(0.1, 0.15))) +
+  labs(title = "Case Management: active clients per month (dotted line = new fiscal year)",
+       x = NULL, y = "Active clients") +
+  theme_minimal(base_size = 11)
+```
+
+```{r}
+#First look at FY26-27: Jul–Aug vs. last year
+goal |>
+  filter(month(report_month) %in% 7:8, !is.na(count)) |>
+  group_by(program, population) |>
+  filter(any(count > 0)) |>
+  ungroup() |>
+  mutate(outcome = paste0(program, ": ", population),
+         mon = month(report_month, label = TRUE)) |>
+  ggplot(aes(mon, count, fill = fy)) +
+  geom_col(position = "dodge", width = 0.7) +
+  geom_text(aes(label = count), position = position_dodge(0.7), vjust = -0.4, size = 2.6) +
+  facet_wrap(~ outcome, scales = "free_y", ncol = 2) +
+  scale_fill_manual(values = c("FY25-26" = "grey65", "FY26-27" = "#C4343B")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
+  coord_cartesian(clip = "off") +
+  labs(title = "July–August: FY26-27 vs. FY25-26", x = NULL, y = "Count", fill = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#Changing code for the visualizations
+pops_full  <- c("Black Women", "Latino Population", "MSM Population")
+fy_months  <- seq(as.Date("2025-07-01"), by = "month", length.out = 12)
+
+demo_raw <- read_excel(goal_file, sheet = "FY 25-26 Testing", col_names = FALSE,
+                       col_types = "text", .name_repair = "unique_quiet")[, 1:13]
+names(demo_raw) <- c("label", as.character(fy_months))
+
+demo <- demo_raw |>
+  filter(!is.na(label), !label %in% c("Agency Goal 1 - Target Population Data", "Testing")) |>
+  mutate(population = if_else(label %in% pops_full, label, NA_character_)) |>
+  fill(population) |>
+  filter(!label %in% pops_full) |>
+  mutate(population = str_remove(population, " Population"),
+         dimension  = case_when(label %in% c("Male", "Female", "Other") ~ "Sex",
+                                label == "MSM" ~ "MSM subset",
+                                TRUE ~ "Age")) |>
+  pivot_longer(all_of(as.character(fy_months)), names_to = "report_month", values_to = "count") |>
+  mutate(report_month = as.Date(report_month), count = parse_number(count)) |>
+  filter(report_month <= as.Date("2026-03-01"))
+
+demo_age <- demo |>
+  filter(dimension == "Age") |>
+  mutate(age = factor(case_when(label %in% c("15", "16-17") ~ "Under 18",
+                                label %in% c("35-44", "45-54", "55-64", "65+") ~ "35+",
+                                TRUE ~ label),
+                      levels = c("Under 18", "18-24", "25-34", "35+")))
+```
+
+```{r}
+#Age composition over time 
+demo_age |>
+  summarise(count = sum(count), .by = c(population, age, report_month)) |>
+  ggplot(aes(report_month, count, fill = age)) +
+  geom_col(position = "fill", width = 20) +
+  facet_wrap(~ population, ncol = 2) +
+  scale_fill_manual(values = c("Under 18" = "#F2C744", "18-24" = "#C4343B",
+                               "25-34" = "#6B1453", "35+" = "grey60")) +
+  scale_y_continuous(labels = scales::percent) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  labs(title = "Testing: age composition by month, Jul 2025 – Mar 2026",
+       x = NULL, y = "Share of tests", fill = "Age") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#Latino tests by sex
+demo |>
+  filter(population == "Latino", dimension == "Sex") |>
+  ggplot(aes(report_month, count, fill = label)) +
+  geom_col(width = 20) +
+  geom_text(aes(label = if_else(count > 0, as.character(count), "")),
+            position = position_stack(vjust = 0.5), size = 2.6, colour = "white") +
+  scale_fill_manual(values = c(Male = "#6B1453", Female = "#C4343B", Other = "#F2C744")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  labs(title = "Latino tests by sex, Jul 2025 – Mar 2026", x = NULL, y = "Tests", fill = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
