@@ -1,0 +1,462 @@
+---
+title: "Sexual Health and Wellness: Preliminary Report"
+subtitle: "Triad Health Project | July 2025–June 2026"
+author: "Susan Li"
+format:
+  pdf:
+    toc: false
+execute:
+  echo: false
+  message: false
+---
+
+This report looks into monthly patterns in Triad Health Project's sexual 
+health and wellness services form July 2025 through June 2026. It summarizes 
+testing, patient counts, prevention activities, and community outreach to 
+identify patterns and questions for client feedback. 
+
+The analysis uses three program datasets covering board report measures, 
+outreach, and testing. These are monthly summaries rather than individual 
+patient records. They describe reported service activity and cannot establish 
+whether an activity caused a health outcome. 
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+board <- read.csv(
+  here::here(
+    "Data Cleaned", "01_sexual_health_wellness",
+    "shw_1_board_report_data.csv"
+  ),
+  check.names = FALSE
+)
+
+outreach <- read.csv(
+  here::here(
+    "Data Cleaned", "01_sexual_health_wellness",
+    "shw_2_outreach.csv"
+  ),
+  check.names = FALSE
+)
+
+testing <- read.csv(
+  here::here(
+    "Data Cleaned", "01_sexual_health_wellness",
+    "shw_3_testing.csv"
+  ),
+  check.names = FALSE
+)
+```
+
+```{r}
+month_order <- c(
+  "Jul-25", "Aug-25", "Sep-25", "Oct-25",
+  "Nov-25", "Dec-25", "Jan-26", "Feb-26",
+  "Mar-26", "Apr-26", "May-26", "Jun-26"
+)
+
+all_monthly <- bind_rows(board, outreach, testing) |>
+  select(Metric, all_of(month_order)) |>
+  pivot_longer(
+    cols = -Metric,
+    names_to = "month",
+    values_to = "count"
+  ) |>
+  mutate(
+    month = factor(month, levels = month_order)
+  )
+
+theme_set(
+  theme_minimal(base_size = 11) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold")
+    )
+)
+
+head(all_monthly)
+```
+
+```{r}
+#| fig-width: 7
+#| fig-height: 5
+
+service_volume <- all_monthly |>
+  filter(
+    Metric %in% c(
+      "Total Patients for the Month",
+      "Total STI Tests"
+    )
+  ) |>
+  mutate(
+    measure = recode(
+      Metric,
+      "Total Patients for the Month" = "Reported patients",
+      "Total STI Tests" = "Reported total STI tests"
+    )
+  )
+
+ggplot(
+  service_volume,
+  aes(x = month, y = count, group = 1)
+) +
+  geom_line(color = "#72549A", linewidth = 0.8) +
+  geom_point(color = "#72549A", size = 2) +
+  facet_wrap(~ measure, ncol = 1, scales = "free_y") +
+  expand_limits(y = 0) +
+  labs(
+    title = "Patient counts and testing declined toward December",
+    subtitle = "Panels use different vertical scales",
+    x = NULL,
+    y = "Reported count"
+  )
+```
+
+Reported patient counts declined from 161 in July to 73 in December. Then it 
+increased to 166 in March. Total STI testing followed a similar pattern and 
+reached its lowest count of 325 in December. These patterns identify a period 
+of lower service activity, but the data do not explain whether staffing, 
+scheduling, or demand caused the changes.
+
+The monthly patient counts sum to 1,553. This does not necessarily represent 
+1,553 distinct people because individuals may receive services in more 
+than one month.
+
+```{r}
+#| fig-width: 7
+#| fig-height: 5
+
+common_tests <- all_monthly |>
+  filter(
+    Metric %in% c(
+      "HIV Tests",
+      "Syphilis Tests",
+      "Gonorrhea Tests",
+      "Chlamydia Tests"
+    )
+  )
+
+ggplot(
+  common_tests,
+  aes(x = month, y = count, group = 1)
+) +
+  geom_line(color = "#237A83", linewidth = 0.8) +
+  geom_point(color = "#237A83", size = 2) +
+  facet_wrap(~ Metric, ncol = 2) +
+  expand_limits(y = 0) +
+  labs(
+    title = "Common test types followed similar monthly patterns",
+    subtitle = "All panels use the same vertical scale",
+    x = NULL,
+    y = "Reported tests"
+  )
+```
+
+Chlamydia, Gonorrhea, HIV, and Syphillis tests generally followed the same 
+trend in declining reported tests toward December and increasing reported tests 
+afterward. Chlamydia and Gonorrhea have the same reported counts in every 
+month, which might reflect paired testing or the reporting process and should 
+be confirmed with THP. These measures describe testing volume, not positive 
+results or infection rates. 
+
+```{r}
+#| fig-width: 7
+#| fig-height: 5
+
+prevention <- all_monthly |>
+  filter(
+    Metric %in% c(
+      "Condoms Distributed",
+      "Referred to PrEP"
+    )
+  ) |>
+  mutate(
+    measure = recode(
+      Metric,
+      "Condoms Distributed" = "Condoms distributed",
+      "Referred to PrEP" = "Reported PrEP referrals"
+    )
+  )
+
+ggplot(prevention, aes(x = month, y = count)) +
+  geom_col(fill = "#72549A") +
+  facet_wrap(~ measure, ncol = 1, scales = "free_y") +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Prevention activities peaked in different months",
+    subtitle = "Panels use different vertical scales",
+    x = NULL,
+    y = "Reported count"
+  )
+```
+
+THP reported distributing 32,822 condoms and making 923 PrEP referrals during 
+the period Condom distribution peaked in June at 5,302, while PrEP referrals 
+peaked in March at 109. These activities did not consistently rise and fall 
+together. 
+
+Reported referrals do not mean that an appointment occurred or that 
+someone begin PrEP. Additional follow-up information would be helpful to assess 
+referral completion.
+
+```{r}
+#| fig-width: 7
+#| fig-height: 5
+
+events <- all_monthly |>
+  filter(
+    Metric %in% c(
+      "Community Event (Tabling)",
+      "Testing Events"
+    )
+  ) |>
+  mutate(
+    activity = recode(
+      Metric,
+      "Community Event (Tabling)" = "Community tabling events",
+      "Testing Events" = "Testing events"
+    )
+  )
+
+ggplot(events, aes(x = month, y = count)) +
+  geom_col(fill = "#237A83") +
+  facet_wrap(~ activity, ncol = 1) +
+  scale_y_continuous(breaks = seq(0, 10, 2)) +
+  labs(
+    title = "Community and testing events peaked in June",
+    subtitle = "Both panels use the same vertical scale",
+    x = NULL,
+    y = "Number of events"
+  )
+```
+
+THP reported 40 community tabling events and 19 testing events
+across the year. June had the highest counts for both activities,
+with 10 community events and 6 testing events. November and
+December had no events reported in either category; THP should
+confirm whether those zeros represent no activity or incomplete
+reporting.
+
+```{r}
+#| fig-width: 7
+#| fig-height: 5
+
+education <- all_monthly |>
+  filter(
+    Metric %in% c(
+      "Health Education Sessions: HIV Seminars & Health Fairs",
+      "# of individuals that attended HIV Seminars & Health Fairs"
+    )
+  ) |>
+  mutate(
+    measure = recode(
+      Metric,
+      "Health Education Sessions: HIV Seminars & Health Fairs" =
+        "Education sessions",
+      "# of individuals that attended HIV Seminars & Health Fairs" =
+        "Reported attendance"
+    )
+  )
+
+ggplot(education, aes(x = month, y = count)) +
+  geom_col(fill = "#72549A") +
+  geom_text(
+    aes(label = count),
+    vjust = -0.4,
+    size = 3
+  ) +
+  facet_wrap(~ measure, ncol = 1, scales = "free_y") +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.2))
+  ) +
+  labs(
+    title = "Education attendance varied despite regular sessions",
+    subtitle = "Panels use different vertical scales",
+    x = NULL,
+    y = "Reported count"
+  )
+```
+
+THP reported 22 education sessions and an attendance total of 126 across the 
+year. Sessions occurred every month, but reported attendance ranged from 2 in 
+February to 24 in June. This means that more sessions do not correspond to 
+greater attendance.
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+
+education_monthly <- education |>
+  select(month, measure, count) |>
+  pivot_wider(
+    names_from = measure,
+    values_from = count
+  ) |>
+  mutate(
+    attendance_per_session = if_else(
+      `Education sessions` > 0,
+      `Reported attendance` / `Education sessions`,
+      NA_real_
+    )
+  )
+
+ggplot(
+  education_monthly,
+  aes(x = month, y = attendance_per_session)
+) +
+  geom_col(fill = "#237A83") +
+  geom_text(
+    aes(label = round(attendance_per_session, 1)),
+    vjust = -0.4,
+    size = 3
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.2))
+  ) +
+  labs(
+    title = "Attendance per session was highest in March",
+    x = NULL,
+    y = "Reported attendance / sessions"
+  )
+```
+
+Reported attendance divided by session count ranged from 1 in January and 
+February to 10.5 in March. These differences can guide us to look into the 
+event formats, promotion, and attendance recording at each session to see what 
+makes the numbers different. The ratio represents average attendance per 
+session. 
+
+```{r}
+#| fig-width: 7
+#| fig-height: 6
+
+cumulative <- all_monthly |>
+  filter(
+    Metric %in% c(
+      "HIV Tests",
+      "Syphilis Tests",
+      "Gonorrhea Tests",
+      "Chlamydia Tests",
+      "Condoms Distributed",
+      "Community Event (Tabling)"
+    )
+  ) |>
+  group_by(Metric) |>
+  arrange(month, .by_group = TRUE) |>
+  mutate(
+    running_total = cumsum(count)
+  ) |>
+  ungroup() |>
+  mutate(
+    measure = recode(
+      Metric,
+      "HIV Tests" = "HIV tests",
+      "Syphilis Tests" = "Syphilis tests",
+      "Gonorrhea Tests" = "Gonorrhea tests",
+      "Chlamydia Tests" = "Chlamydia tests",
+      "Condoms Distributed" = "Condoms distributed",
+      "Community Event (Tabling)" = "Community tabling events"
+    )
+  )
+
+ggplot(
+  cumulative,
+  aes(x = month, y = running_total, group = 1)
+) +
+  geom_line(color = "#72549A", linewidth = 0.8) +
+  geom_point(color = "#72549A", size = 1.5) +
+  facet_wrap(~ measure, ncol = 2, scales = "free_y") +
+  expand_limits(y = 0) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Cumulative reported activity since July 2025",
+    subtitle = "Panels use different vertical scales",
+    x = NULL,
+    y = "Running total"
+  ) +
+  theme(
+    axis.text.x = element_text(
+      angle = 90,
+      hjust = 1,
+      size = 7
+    )
+  )
+```
+
+By June 2026, THP reported 1,331 HIV tests, 1,340 syphilis tests, and 1,497 
+tests each for gonorrhea and chlamydia. It also reported 32,822 condoms 
+distributed and 40 community tabling events.
+
+Running totals show accumulated activity. They increase when monthly counts are 
+positive, so an upward line alone does not mean that monthly activity is 
+increasing. However, steeper segments indicate months with greater reported 
+activity.
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+
+gender <- all_monthly |>
+  filter(
+    Metric %in% c(
+      "Male",
+      "Female",
+      "Gender Expansive Members",
+      "Unknown Gender"
+    )
+  ) |>
+  group_by(month) |>
+  mutate(
+    share = count / sum(count)
+  ) |>
+  ungroup()
+
+ggplot(
+  gender,
+  aes(x = month, y = share, fill = Metric)
+) +
+  geom_col() +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_manual(
+    values = c(
+      "Male" = "#237A83",
+      "Female" = "#72549A",
+      "Gender Expansive Members" = "#D89B36",
+      "Unknown Gender" = "#AAAAAA"
+    )
+  ) +
+  labs(
+    title = "Reported gender composition varied across months",
+    subtitle = "Percentages use each month's reported gender counts",
+    x = NULL,
+    y = "Share of reported gender counts",
+    fill = "Recorded category"
+  ) +
+  theme(
+    legend.position = "bottom",
+    legend.text = element_text(size = 8)
+  ) +
+  guides(fill = guide_legend(nrow = 2))
+```
+
+The male and female categories account for most reported gender counts, 
+although their relative shares vary across months. March had 94 female and 
+67 male counts, where May had 54 female and 71 male counts. These differences 
+describe the recorded service population, not infection risk or whether 
+services meet regional need.
+
+The categories follow the dataset's original labels. Individuals who return in 
+different months may be counted more than once across the reporting year. 
+
+## Findings 
+- Community tabling events, testing events, and condom distribution all peaked in June 2026. 
+- Education attendance varied despite sessions being offered every month. 
+
+## Questions 
+- Does "Total Patients for the Month" counts distinct people? 
+- What do the condom statio values represent? The The monthly values add up to 13, while the supplied total is 38. 
+- Do zero values mean no activity, or can they indicate missing or incomplete reporting? 
+- How is "Total STI Tests" defined? Do test categories overlap, such as Gonorrhea and Chlamydia? 
