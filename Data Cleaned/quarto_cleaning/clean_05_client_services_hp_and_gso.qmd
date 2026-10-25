@@ -135,3 +135,208 @@ write.csv(cleaned_5, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_
 
 write.csv(cleaned_6, "~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_6_financial_assistance.csv", row.names = FALSE)
 ```
+
+```{r}
+colnames(cleaned_1)
+
+
+```
+```{r}
+colnames(cleaned_2)
+
+```
+```{r}
+#make sure date is properly formatted for first cleaned dataset
+library(tidyverse)
+library(lubridate)
+
+date_cleaned_1 <- cleaned_1 |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+
+
+
+
+```
+
+```{r}
+date_cleaned_1 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_gboro_caseload , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Greensboro Caseload by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+date_cleaned_1 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_gboro_rwss_caseload , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Greensboro RWSS Caseload by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+```{r}
+date_cleaned_1 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_hp_mcm_caseload , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "HP MCM Caseload by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+```{r}
+
+date_cleaned_1 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_new_clients , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "New Clients by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+```{r}
+date_cleaned_1 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_hp_caseload , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "HP Caseload by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+```
+```{r}
+date_cleaned_1 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_deceased_clients , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Deceased Clients by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+```
+```{r}
+colnames(cleaned_2)
+```
+```{r}
+#make sure date is properly formatted for first cleaned dataset
+library(tidyverse)
+library(lubridate)
+
+date_cleaned_2 <- cleaned_2 |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+
+```
+```{r}
+date_cleaned_2 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_office_visits , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Office Visits by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+```{r}
+#make sure date is properly formatted for first cleaned dataset
+library(tidyverse)
+library(lubridate)
+
+date_cleaned_2 <- cleaned_2 |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+
+```
+```{r}
+date_cleaned_2 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_phone_calls , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Phone Calls by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+```{r}
+colnames(cleaned_3)
+```
+```{r}
+#make sure date is properly formatted for first cleaned dataset
+library(tidyverse)
+library(lubridate)
+
+date_cleaned_3 <- cleaned_3 |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+
+```
+```{r}
+date_cleaned_3 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_referral_medical , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Medical Referrals by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+```{r}
+date_cleaned_3 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_referral_dental , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Dental Referrals by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+```{r}
+date_cleaned_3 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_referral_substance_use , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Substance Use Referrals by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+
+```
+```{r}
+date_cleaned_3 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_referral_mental_health , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Mental Health Referrals by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+```
