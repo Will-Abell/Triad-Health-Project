@@ -17,6 +17,14 @@ to_num <- function(x) if (is.numeric(x)) x else parse_number(as.character(x))
 ```
 
 ```{r}
+# Every chart's x-axis covers at least the full fiscal year (Jul–Jun).
+# Months with no data show as empty space; the axis still stretches further if a chart has later data (e.g. FY26-27).
+fy_limits <- function(x) c(min(x[1], as.Date("2025-06-16"), na.rm = TRUE),
+                           max(x[2], as.Date("2026-06-16"), na.rm = TRUE))
+scale_x_date <- function(..., limits = fy_limits) ggplot2::scale_x_date(..., limits = limits)
+```
+
+```{r}
 library(tidyverse)
 library(janitor)
 
