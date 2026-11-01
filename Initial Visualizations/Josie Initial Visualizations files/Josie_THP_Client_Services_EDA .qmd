@@ -9,15 +9,15 @@ format:
 
 ## EDA Report
 
-This is a first look at THP's client services data for the 2025–26 fiscal year (July 2025 to June 2026). The two files (3 and 4) cover the Greensboro and High Point. Each file has the same six groups of monthly counts:
+This is a first look at THP's client services data for the 2025–26 fiscal year (July 2025 to June 2026). The two files (3 and 4) have data for Greensboro and High Point. Each file has the same six groups of monthly counts:
 
 - **Caseload** (how many clients are on the caseload each month)
 - **Contacts** (phone calls, office visits, home visits, other contacts)
 - **Referrals** (medical, housing, transportation, etc.)
 - **Services** (HIV education, bus passes, grocery bags, etc.)
-- **Financial assistance** (dollars by funding source)
+- **Financial assistance** ($ by funding source)
 
-Each row in the data is one metric in one month in one zone. All numbers are monthly counts or dollar amounts reported by THP. This report describes patterns over time. It does not explain why they happen.
+Each row in the data is one metric in one month in one zone. All numbers are monthly counts or dollar amounts reported by THP. 
 
 ```{r}
 #| label: setup
@@ -53,7 +53,7 @@ referral_types <- unique(thp$metric[str_detect(thp$metric, "^Referral") &
                                       thp$metric != "Referral - TOTAL ALL"])
 ```
 
-## 1. Data check
+## 1. Check Data
 
 ```{r}
 #| label: data-check
@@ -75,8 +75,7 @@ thp |>
   filter(value == 0) |>
   count(zone, category, name = "zero_values")
 ```
-
-There are no missing values, and every metric has all 12 months in both zones. There are some zeros, mostly in High Point's referral and financial rows. A zero can be a true zero or a month that was not reported, so we might need to confirm this with THP.
+There are no missing values, and every metric has all 12 months in both zones. There are some zeros, mostly in High Point's referral and financial rows. A zero can be a true zero or a month that was not reported. Confirm with THP.
 
 ## 2. The 2025–26 Fiscal Year
 
@@ -91,7 +90,7 @@ thp |>
   knitr::kable(digits = 0, format.args = list(big.mark = ","))
 ```
 
-Greensboro reported much more activity than High Point: 8,633 contacts (High Point: 1,847), 2,122 referrals (313), 2,361 service coordination (651), and \$214,619 in financial assistance (\$51,078). Greensboro also has a larger caseload (about 230 clients a month, compared with about 82 in High Point). We have to compare the totals while considering caseload.
+Greensboro reported more activity than High Point: 8,633 contacts (High Point: 1,847), 2,122 referrals (313), 2,361 service coordination (651), and \$214,619 in financial assistance (\$51,078). Greensboro also has a larger caseload (about 230 clients a month, compared with about 82 in High Point). We have to compare the totals while considering caseload.
 
 ## 3. Caseload over time
 
@@ -112,23 +111,6 @@ thp |>
 ```
 
 Greensboro's caseload ranged from 206 (September) to 248 (May). High Point's ranged from 75 (March) to 113 (June). In June, Greensboro dropped by 32 clients (248 to 216) while High Point rose by 36 (77 to 113). Across the two zones, the caseload didn't really changed (325 in May, 329 in June). This might show clients moving between zones or a change in how clients are assigned (confirm with THP). Each month's caseload is a count of clients at that time. 
-
-```{r}
-#| label: caseload-groups
-#| fig-width: 9
-#| fig-height: 5
-thp |>
-  filter(metric %in% c("MCM Caseload", "RWSS Caseload")) |>
-  ggplot(aes(x = month, y = value, fill = metric)) +
-  geom_col(width = 20) +
-  facet_wrap(~ zone, ncol = 1, scales = "free_y") +
-  scale_fill_manual(values = c("MCM Caseload" = "#237A83", "RWSS Caseload" = "#D89B36")) +
-  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
-  labs(title = "Caseload split into MCM and RWSS", x = NULL,
-       y = "Clients on caseload", fill = NULL)
-```
-
-In both zones, the MCM and RWSS counts add up exactly to the total caseload. The June changes sit in one group each. Greensboro's RWSS count dropped from 65 to 36, and High Point's MCM count rose from 34 to 70. (Confirm what MCM and RWSS stand for).
 
 ## 4. Contacts over time
 
@@ -257,7 +239,6 @@ thp |>
        subtitle = "Vertical scales differ across panels; compare trends within each panel",
        x = NULL, y = "Reported count", color = NULL)
 ```
-
 In Greensboro, bus passes jumped from February to May (117 to 221 a month) after a low of 5 in December, while in High Point bus passes peaked in December (122). Greensboro's HIV education and adherence counseling is the largest service (1,442 for the year), and it was highest in July (177) and lowest in December (68).
 
 ```{r}
@@ -300,17 +281,15 @@ thp |>
        x = NULL, y = "Dollars", fill = NULL)
 ```
 
-Greensboro distributed \$214,619 and High Point \$51,078. Greensboro's monthly total was lowest in December (\$2,349) and highest in June (\$47,500). Most of June is STRMU (\$38,548, or 81% of the month). STRMU is Greensboro's largest source over the year (\$95,806, or 45%). High Point's money is spread more evenly across the four sources, and its monthly total ranged from \$1,711 (May) to \$7,268 (December). High Point's STRMU is \$0 in 8 of 12 months. (Confirm what RW, MNT, and STRMU stand for to better undertsand zeros). 
+Greensboro distributed \$214,619 and High Point \$51,078. Greensboro's monthly total was lowest in December (\$2,349) and highest in June (\$47,500). Most of June is STRMU (\$38,548, or 81% of the month). STRMU is Greensboro's largest source over the year (\$95,806, or 45%). High Point's money is spread more evenly across the four sources, and its monthly total ranged from \$1,711 (May) to \$7,268 (December). High Point's STRMU is \$0 in 8 of 12 months.
 
 ## 8. What stands out, and what to ask THP
 
 **Things to Confirm**
-
-1. **June caseload shift:** Greensboro dropped by 32 and High Point rose by 36, while the combined total stayed flat.
-2. **December moves in opposite directions:** Greensboro decreases in contacts, referrals, service coordination, and dollars, while High Point sharply increases in contacts, referrals, service coordination, and bus passes.
-3. **Greensboro "Other contacts" is 0 in May:** every other contact type looks normal that month.
-4. **High Point activity falls through spring:** contacts drop from 247 in July to 23 in June. This could be real or a change in reporting.
-5. **Greensboro's June dollars are very high:** \$47,500 is mostly STRMU.
+1. **December moves in opposite directions:** Greensboro decreases in contacts, referrals, service coordination, and dollars, while High Point sharply increases in contacts, referrals, service coordination, and bus passes.
+2. **Greensboro "Other contacts" 0 in May:** every other contact type looks normal that month.
+3. **High Point activity low through spring:** contacts drop from 247 in July to 23 in June. This could be real or a change in reporting.
+4. **Greensboro's June dollars are very high:** \$47,500 is mostly STRMU.
 
 **Data issues**
 - Grocery bags include Higher Ground in Greensboro but not in High Point.
@@ -319,9 +298,7 @@ Greensboro distributed \$214,619 and High Point \$51,078. Greensboro's monthly t
 
 **Questions for THP**
 
-- What do MCM, RWSS, RW, MNT, and STRMU stand for?
 - What is included in "Other contacts," "Referral - Other," and "Total units service"?
-- Is caseload counted at the end of the month, and does it include everyone who received a contact or service?
 - What changed in June for the caseload in the two zones?
-- Are the December numbers recorded under the right zone?
+- Are the December numbers recorded under the right zones?
 - Are the zeros real zeros, or months with no reporting?
