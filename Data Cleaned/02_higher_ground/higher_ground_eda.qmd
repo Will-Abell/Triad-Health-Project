@@ -154,3 +154,83 @@ higher_ground_clean |>
   labs(title = "Distributions of laundry and gifts", x = NULL, y = "Value")+
   theme(strip.text = element_text(size = 6))
 ```
+
+```{r}
+colnames(higher_ground_clean)
+```
+
+```{r}
+#make sure date is formatted properly before by month analysis
+library(tidyverse)
+library(lubridate)
+
+date_higher_ground <- higher_ground_clean |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+
+date_higher_ground[
+'date'
+]
+```
+
+```{r}
+date_higher_ground |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_meals_served , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title="Meals served by month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+date_higher_ground |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_support_group_sessions , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Support Group Sessions by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+date_higher_ground |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_support_group_sessions , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Support Group Sessions by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+
+
+date_higher_ground |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(value_volunteer_hours , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Volunteer Hours by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+
+date_higher_ground |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(total = sum(totals_bags_of_groceries_distributed , na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(x = month, y = total)) +
+  geom_line() +
+  geom_point() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "1 month") +
+  labs(x = "Month", y = "Total value", title = "Groceries Delivered by Month") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```

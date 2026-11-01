@@ -101,6 +101,37 @@ prev |>
 ```
 
 ```{r}
+# Monthly and year-to-date positivity, one row per outcome per month
+# Tests vs positives by month, with positivity rate labelled above each bar
+pos_month <- prev |>
+  filter(!is.na(month_positives)) |>
+  mutate(rate = if_else(month > 0, month_positives / month, NA_real_),
+         label = paste0(month_positives, " pos\n", scales::percent(rate, accuracy = 0.1)))
+
+pos_month |>
+  ggplot(aes(report_month)) +
+  geom_col(aes(y = month, fill = "Total tests"), width = 22) +
+  geom_col(aes(y = month_positives, fill = "Positive results"), width = 22) +
+  geom_text(aes(y = month, label = label), vjust = -0.25, size = 2.6,
+            lineheight = 0.9, colour = "#6B1453") +
+  facet_wrap(~ outcome, ncol = 2) +
+  scale_fill_manual(values = c("Total tests" = "#C4343B", "Positive results" = "#6B1453"),
+                    breaks = c("Total tests", "Positive results")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.25))) +
+  coord_cartesian(clip = "off") +
+  labs(title = "Prevention & Outreach: tests and positive results by month",
+       subtitle = "Label above each bar = positive results and positivity rate (positives / tests)",
+       x = NULL, y = "Tests", fill = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top",
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        strip.text = element_text(face = "bold", size = 11),
+        plot.title = element_text(face = "bold"))
+```
+
+```{r}
 #YTD Condom Outcomes
 prev |>
   filter(report_month == max(report_month),
@@ -272,24 +303,42 @@ goal |>
 ```
 
 ```{r}
-#First look at FY26-27: Jul–Aug vs. last year
-goal |>
-  filter(month(report_month) %in% 7:8, !is.na(count)) |>
-  group_by(program, population) |>
-  filter(any(count > 0)) |>
-  ungroup() |>
-  mutate(outcome = paste0(program, ": ", population),
-         mon = month(report_month, label = TRUE)) |>
-  ggplot(aes(mon, count, fill = fy)) +
-  geom_col(position = "dodge", width = 0.7) +
-  geom_text(aes(label = count), position = position_dodge(0.7), vjust = -0.4, size = 2.6) +
-  facet_wrap(~ outcome, scales = "free_y", ncol = 2) +
-  scale_fill_manual(values = c("FY25-26" = "grey65", "FY26-27" = "#C4343B")) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
-  coord_cartesian(clip = "off") +
-  labs(title = "July–August: FY26-27 vs. FY25-26", x = NULL, y = "Count", fill = NULL) +
+#FY25-26 full-year summary
+fy25_summary <- fy25 |>
+  filter(!is.na(count)) |>
+  summarise(months     = n(),
+            total      = sum(count),
+            avg        = mean(count),
+            low        = min(count),
+            high       = max(count),
+            peak_month = format(report_month[which.max(count)], "%b %Y"),
+            .by = c(program, population)) |>
+  mutate(value = if_else(program == "Case Management", avg, total),
+         label = if_else(program == "Case Management",
+                         paste0("avg ", round(avg), " clients"),
+                         paste0(scales::comma(total), "  (", round(avg, 1), "/mo)")))
+
+fy25_summary
+
+pop_cols <- c("Black Women" = "#C4343B", "Latino" = "#6B1453", "MSM" = "#F2C744")
+
+fy25_summary |>
+  ggplot(aes(value, fct_rev(population), fill = population)) +
+  geom_col(width = 0.65, show.legend = FALSE) +
+  geom_text(aes(label = label), hjust = -0.08, size = 3) +
+  facet_wrap(~ program, scales = "free", ncol = 2) +
+  scale_fill_manual(values = pop_cols) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.6))) +
+  labs(title = "FY25-26 (Jul 2025 - Jun 2026): full-year summary by program and target population",
+       subtitle = "Bars = fiscal-year total (average per month in brackets). Case Management = average active caseload, not summed.",
+       x = NULL, y = NULL) +
   theme_minimal(base_size = 11) +
-  theme(legend.position = "top")
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major.y = element_blank(),
+        axis.text.x = element_blank(),
+        panel.grid.major.x = element_blank(),
+        strip.text = element_text(face = "bold", hjust = 0),
+        plot.title = element_text(face = "bold"))
 ```
 
 ```{r}
@@ -323,17 +372,24 @@ demo_age <- demo |>
 ```
 
 ```{r}
-#Age composition over time 
-demo_age |>
-  summarise(count = sum(count), .by = c(population, age, report_month)) |>
+#Age composition over time
+age_month <- demo_age |>
+  summarise(count = sum(count), .by = c(population, age, report_month))
+
+age_month |>
   ggplot(aes(report_month, count, fill = age)) +
   geom_col(position = "fill", width = 20) +
+  geom_text(data = summarise(age_month, n = sum(count), .by = c(population, report_month)),
+            aes(report_month, 1, label = paste0("n=", n)), inherit.aes = FALSE,
+            vjust = -0.5, size = 2.4, colour = "grey30") +
   facet_wrap(~ population, ncol = 2) +
   scale_fill_manual(values = c("Under 18" = "#F2C744", "18-24" = "#C4343B",
                                "25-34" = "#6B1453", "35+" = "grey60")) +
-  scale_y_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.08))) +
   scale_x_date(date_breaks = "1 month", date_labels = "%b") +
-  labs(title = "Testing: age composition by month, Jul 2025 – Mar 2026",
+  coord_cartesian(clip = "off") +
+  labs(title = "Testing: age composition by month, Jul 2025 - Mar 2026",
+       subtitle = "n = tests that month. Small months (e.g. Latino, MSM) swing more, so read shares with care.",
        x = NULL, y = "Share of tests", fill = "Age") +
   theme_minimal(base_size = 11) +
   theme(legend.position = "top")

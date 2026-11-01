@@ -1,0 +1,203 @@
+---
+title: "Morgan Visualizations"
+author: "Morgan Kay"
+format: html
+---
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(tidyverse)
+
+cleaned_1<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_1_caseload.csv")
+cleaned_2<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_2_contacts.csv")
+date_cleaned_1 <- cleaned_1 |>
+  mutate(date = ymd(date))
+
+date_cleaned_2 <- cleaned_2 |>
+  mutate(date = ymd(date))
+
+```
+
+
+
+
+```{r}
+#| echo: false
+category_columns <- c("value_gboro_rwss_caseload", "value_gboro_mcm_caseload")
+
+date_cleaned_1 |>
+  pivot_longer(
+    cols = all_of(category_columns),
+    names_to = "caseload",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), caseload) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, fill = caseload)) +
+  geom_col(width = 20) +
+  scale_fill_manual(
+    values = c(
+      "value_gboro_rwss_caseload" = "#6B1453",
+      "value_gboro_mcm_caseload" = "#C4343B"
+    ),
+    labels = c(
+    "value_gboro_rwss_caseload" = "RWSS Greensboro Caseload",
+    "value_gboro_mcm_caseload" = "MCM Greensboro Caseload"
+    )
+  ) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Greensboro Caseload by Month",
+    x = NULL,
+    y = "Case Count",
+    fill = "Case Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+This chart demonstrates the breakdown of MCM and RWSS cases in Greensboro between July 2025 and June 2026. From this chart, we can see that total cases stay relatively consistent across this time period, with the peak occuring in May 2026 at almost 250 cases. The lowest number of cases occured in September 2026. We can also see that consistently, MCM cases make up the majority of overall cases in Greensboro, often falling between 100-150 cases per month. In contrast, RWSS usually makes up 50-75 cases per month.
+```{r}
+#| echo: false
+category_columns <- c("value_hp_rwss_caseload", "value_hp_mcm_caseload")
+date_cleaned_1 |>
+  pivot_longer(
+    cols = all_of(category_columns),
+    names_to = "caseload",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), caseload) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, fill = caseload)) +
+  geom_col(width = 20) +
+  scale_fill_manual(
+    values = c(
+      "value_hp_rwss_caseload" = "#6B1453",
+      "value_hp_mcm_caseload" = "#C4343B"
+    ),
+    labels = c(
+    "value_hp_rwss_caseload" = "RWSS High Point Caseload",
+    "value_hp_mcm_caseload" = "MCM High Point Caseload"
+    )
+  ) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "High Point Caseload by Month",
+    x = NULL,
+    y = "Case Count",
+    fill = "Case Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+The above graph shows the caseloads in High Point of MCM and RWSS. Total cases are much lower for High Point than in Greensboro, with most months falling below 90 cases. The split between MCM and RWSS is also more even in High Point than it was for Greensboro, with RWSS contributing 30-45 cases per month and MCM contributing roughly 30-45 as well. Notably, June 2026 shows by far the highest total caseload, with over 105 cases. March 2026 marks the lowest total caseload during this time frame. 
+```{r}
+#| echo: false
+higher_ground_clean<-read.csv("~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv")
+
+date_higher_ground <- higher_ground_clean |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+
+```
+```{r}
+#| echo: false
+library(tidyverse)
+library(lubridate)
+
+# Replace these with the columns you want to plot
+columns_to_plot <- c(
+  "value_african_american_members",
+  "value_white_members", 
+  "value_latinx_members",
+  "value_other_race_ethnicity_members"
+)
+
+date_higher_ground|>
+  pivot_longer(
+    cols = all_of(columns_to_plot),
+    names_to = "ethnicities",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), ethnicities) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, colour = ethnicities)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+    scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Higher Ground Ethnicities by Month",
+    x = NULL,
+    y = "Total Count",
+    colour = "Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  scale_colour_manual(
+    values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E"),
+    labels = c(
+      "value_african_american_members" = "African American Members",
+      "value_white_members" = "White Members", 
+      "value_latinx_members" = "LatinX Members",
+      "value_other_race_ethnicity_members" = "Other ethnicity members"
+    ))+
+        theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to "other" ethnicity. 
+```{r}
+#| echo: false
+library(tidyverse)
+library(lubridate)
+
+# Replace these with the columns you want to plot
+columns_to_plot <- c(
+  "value_office_visits",
+  "value_phone_calls", 
+  "value_home_visits", 
+  "value_other_contacts"
+)
+
+date_cleaned_2|>
+  pivot_longer(
+    cols = all_of(columns_to_plot),
+    names_to = "contacts",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), contacts) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, colour = contacts)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+    scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Aggregate Visits and Contacts (High Point and Greensboro)",
+    x = NULL,
+    y = "Total Count",
+    colour = "Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  scale_colour_manual(
+    values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E"),
+    labels = c(
+      "value_office_visits" = "Office Visits",
+  "value_phone_calls" = "Phone Calls", 
+  "value_home_visits" = "Home Visits",
+  "value_total_contacts" = "Contacts", 
+  "value_other_contacts" = "Other Contacts"
+    ))+
+        theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+The above plot shows total counts of visits and contacts.The most frequently coded form of contact was "other", followed by phone calls which often fell between 150-300 calls per month. Office visits and home visits were the smallest of the contact categories, with Office visits often falling in the 100-200 visits per month range, and Home visits usually falling below 100 per month. Phone calls peaked in January and Febuary of 2026, as did Other contacts. In general, contact and visits have remained relatively constant, with the most noticeably spikes occuring in the winter of 2026 for Phone calls and Other contact. 
