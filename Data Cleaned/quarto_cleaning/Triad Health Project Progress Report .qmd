@@ -1,0 +1,247 @@
+---
+title: "Sexual Health and Wellness: Progress Report" 
+subtitle: "Triad Health Project | July 2025–June 2026" 
+author: "Susan Li"
+format:
+  pdf:
+    toc: false
+execute:
+  echo: false
+  message: false
+---
+
+```{r}
+library(tidyverse)
+
+testing <- read.csv(
+  here::here(
+    "Data Cleaned",
+    "01_sexual_health_wellness",
+    "shw_3_testing.csv"
+  ),
+  check.names = FALSE
+)
+
+outreach <- read.csv(
+  here::here(
+    "Data Cleaned",
+    "01_sexual_health_wellness",
+    "shw_2_outreach.csv"
+  ),
+  check.names = FALSE
+)
+
+month_order <- c(
+  "Jul-25", "Aug-25", "Sep-25", "Oct-25",
+  "Nov-25", "Dec-25", "Jan-26", "Feb-26",
+  "Mar-26", "Apr-26", "May-26", "Jun-26"
+)
+
+report_data <- bind_rows(testing, outreach) |>
+  select(Metric, all_of(month_order)) |>
+  pivot_longer(
+    cols = -Metric,
+    names_to = "month",
+    values_to = "count"
+  ) |>
+  mutate(
+    month = factor(month, levels = month_order)
+  )
+
+burgundy <- "#6B1453"
+red <- "#C4343B"
+
+theme_set(
+  theme_minimal(base_size = 11) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      panel.grid.minor = element_blank()
+    )
+)
+```
+
+
+## 1. Monthly patient counts 
+
+```{r}
+#| fig-width: 7
+#| fig-height: 3.5
+
+patients <- report_data |>
+  filter(Metric == "Total Patients for the Month")
+
+ggplot(
+  patients,
+  aes(x = month, y = count, group = 1)
+) +
+  geom_line(
+    color = burgundy,
+    linewidth = 0.8
+  ) +
+  geom_point(
+    color = red,
+    size = 2.5
+  ) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(
+    title = "Reported Monthly Patient Counts",
+    x = NULL,
+    y = "Reported Patients"
+  )
+```
+
+Reported patient counts fell from 161 in July to 73 in December,
+then the counts increased to 166 in March. This variation identifies which 
+months were busier or quieter periods that THP can examine alongside staffing 
+and scheduling information. These are monthly counts, so people who return
+in different months might be counted more than once across the year. 
+
+
+## 2. Monthly Testing by Type
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+
+tests <- report_data |>
+  filter(
+    Metric %in% c(
+      "HIV Tests",
+      "Syphilis Tests",
+      "Gonorrhea Tests",
+      "Chlamydia Tests"
+    )
+  )
+
+ggplot(
+  tests,
+  aes(x = month, y = count, group = 1)
+) +
+  geom_line(
+    color = burgundy,
+    linewidth = 0.8
+  ) +
+  geom_point(
+    color = red,
+    size = 2
+  ) +
+  facet_wrap(~ Metric, ncol = 2) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(
+    title = "Monthly Testing Across Four Test Types",
+    subtitle = "All panels use the same vertical scale",
+    x = NULL,
+    y = "Reported Tests"
+  )
+```
+
+All four types of testing reached their lowest reported counts in December and 
+increased afterward, while following similar patient counts. Gonorrhea and 
+chlamydia had the same counts every month, which might indicate a possible 
+feature of paired testing or reporting. These figures measure testing activity, 
+not positive results or infection rates.  
+
+
+## 3. Monthly Outreach Events
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+
+events <- report_data |>
+  filter(
+    Metric %in% c(
+      "Community Event (Tabling)",
+      "Testing Events"
+    )
+  ) |>
+  mutate(
+    activity = recode(
+      Metric,
+      "Community Event (Tabling)" = "Community Tabling Events",
+      "Testing Events" = "Testing Events"
+    )
+  )
+
+ggplot(
+  events,
+  aes(x = month, y = count)
+) +
+  geom_col(fill = red) +
+  facet_wrap(~ activity, ncol = 1) +
+  scale_y_continuous(
+    breaks = seq(0, 10, 2)
+  ) +
+  labs(
+    title = "Monthly Community and Testing Events",
+    subtitle = "Both panels use the same vertical scale",
+    x = NULL,
+    y = "Number of Events"
+  )
+```
+
+THP reported 40 community tabling events and 19 testing events during
+the year, with both activities peaking in June at 10 community events and 6 
+testing events. No events were reported in November or December. Does this 
+indicate that no events occurred or if some information was missing? 
+
+
+## 4. Education Sessions and Attendance
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+
+education <- report_data |>
+  filter(
+    Metric %in% c(
+      "Health Education Sessions: HIV Seminars & Health Fairs",
+      "# of individuals that attended HIV Seminars & Health Fairs"
+    )
+  ) |>
+  mutate(
+    measure = recode(
+      Metric,
+      "Health Education Sessions: HIV Seminars & Health Fairs" =
+        "Education Sessions",
+      "# of individuals that attended HIV Seminars & Health Fairs" =
+        "Reported Attendance"
+    )
+  )
+
+ggplot(
+  education,
+  aes(x = month, y = count)
+) +
+  geom_col(fill = red) +
+  geom_text(
+    aes(label = count),
+    vjust = -0.4,
+    size = 3
+  ) +
+  facet_wrap(
+    ~ measure,
+    ncol = 1,
+    scales = "free_y"
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.2))
+  ) +
+  labs(
+    title = "Monthly Education Sessions and Attendance",
+    subtitle = "Panels use different vertical scales",
+    x = NULL,
+    y = "Reported Count"
+  )
+```
+
+Education sessions occurred every month, with 22 sessions and a total 
+attendance count of 126 during the year. Monthly attendance ranged from 2 in
+February to 24 in June, with one to three sessions held each month. This 
+suggest whether there is difference in event topics, promotion, or recording 
+attendance that would lead to this variation. 
+
+
+
+
+
