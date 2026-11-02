@@ -67,17 +67,56 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
 <p>This is an initial report to gauge an understanding of the visualizations and the direction of the project for the coming weeks. This is a preliminary report, so these are initial visualizations to map out the data for the project.</p>
 </section>
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section"></h2>
+<section id="prevention-testing" class="level2">
+<h2 class="anchored" data-anchor-id="prevention-testing">Prevention &amp; Testing</h2>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 4 × 4
-  outcome         ytd_total ytd_positives positivity
-  &lt;fct&gt;               &lt;dbl&gt;         &lt;dbl&gt; &lt;chr&gt;     
-1 HIV tests             877             1 0.1%      
-2 Syphilis tests        883             8 0.9%      
-3 Gonorrhea tests       983            15 1.5%      
-4 Chlamydia tests       984            71 7.2%      </code></pre>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Reported patient counts fell from 161 in July to 73 in December, then the counts increased to 166 in March. This variation identifies which months were busier or quieter periods that THP can examine alongside staffing and scheduling information. These are monthly counts, so people who return in different months might be counted more than once across the year.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">outcome</th>
+<th style="text-align: right;">ytd_total</th>
+<th style="text-align: right;">ytd_positives</th>
+<th style="text-align: left;">positivity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">HIV tests</td>
+<td style="text-align: right;">877</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">0.1%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Syphilis tests</td>
+<td style="text-align: right;">883</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">0.9%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gonorrhea tests</td>
+<td style="text-align: right;">983</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">1.5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chlamydia tests</td>
+<td style="text-align: right;">984</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: left;">7.2%</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <p>For the yearly tests for the organization, there ranges between a positive test rate of 0.1% and 7.2%. While HIV has nearly the same amount of tests as the other Sexually Transmitted infections, it has a significantly lower positive rate for the tests. This could be a result of many factors, including general prevalence in the community due to better access to Prep along with interventions that prevent high risk events, such as needle drives and community prevention.</p>
@@ -91,7 +130,16 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <p>Looking at the total tests by month, there seems to be significantly less tests across all four diseases within November, December and January. With the relatively low sample size(about 100 tests per month), the frequency of positives tend to range a decent amount within a specific threshold. For many of the diseases, this oscillates close to 0, while for chlamydia it varies closer to 10. This indicates a higher prevalence of Chlamydia within the population being tested compared to other infections(with one between 5 and 10%), with most other infections having one close to 1%.</p>
-<p>Looking at the total tests by month, there seems to be significantly less tests across all four diseases within November, December and January. With the relatively low sample size(about 100 tests per month), the frequency of positives tend to range a decent amount within a specific threshold. For many of the diseases, this oscillates close to 0, while for chlamydia it varies closer to 10. This indicates a higher prevalence of Chlamydia within the population being tested compared to other infections(with one between 5 and 10%), with most other infections having one close to 1%.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>All four types of testing reached their lowest reported counts in December and increased afterward, while following similar patient counts. Gonorrhea and chlamydia had the same counts every month, which might indicate a possible feature of paired testing or reporting. These figures measure testing activity, not positive results or infection rates.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -101,12 +149,35 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
-<p>Looking at the total testing per month by target population, there is a generally linear trend, with each group getting roughly the same amount of tests per month proportionally. None of the populations have a major spike in tests for one month, with winter often decreasing the tests and the months considered warmer increasing their frequency. In terms of populations, Black women tend to receive the most tests by a large margin, with MSM and Latino individuals receiving about the same number of tests.</p>
+<p>THP reported 40 community tabling events and 19 testing events during the year, with both activities peaking in June at 10 community events and 6 testing events. No events were reported in November or December. Does this indicate that no events occurred or if some information was missing?</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
 <figure class="figure">
 <p><img src="Initial-Report_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Education sessions occurred every month, with 22 sessions and a total attendance count of 126 during the year. Monthly attendance ranged from 2 in February to 24 in June, with one to three sessions held each month. This suggest whether there is difference in event topics, promotion, or recording attendance that would lead to this variation.</p>
+</section>
+<section id="target-populations" class="level2">
+<h2 class="anchored" data-anchor-id="target-populations">Target Populations</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looking at the total testing per month by target population, there is a generally linear trend, with each group getting roughly the same amount of tests per month proportionally. None of the populations have a major spike in tests for one month, with winter often decreasing the tests and the months considered warmer increasing their frequency. In terms of populations, Black women tend to receive the most tests by a large margin, with MSM and Latino individuals receiving about the same number of tests.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -126,6 +197,44 @@ ul.task-list li input[type="checkbox"] {
 <p>Each row in the data is one metric in one month in one zone. All numbers are monthly counts or dollar amounts reported by THP.</p>
 <div class="cell">
 <div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">metric</th>
+<th style="text-align: right;">Greensboro</th>
+<th style="text-align: right;">High Point</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Referral - TOTAL ALL</td>
+<td style="text-align: right;">2,122</td>
+<td style="text-align: right;">313</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Service coordination</td>
+<td style="text-align: right;">2,361</td>
+<td style="text-align: right;">651</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TOTAL $</td>
+<td style="text-align: right;">214,619</td>
+<td style="text-align: right;">51,078</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TOTAL CONTACTS</td>
+<td style="text-align: right;">8,633</td>
+<td style="text-align: right;">1,847</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Greensboro reported more activity than High Point: 8,633 contacts (High Point: 1,847), 2,122 referrals (313), 2,361 service coordination (651), and $214,619 in financial assistance ($51,078). Greensboro also has a larger caseload (about 230 clients a month, compared with about 82 in High Point). We have to compare the totals while considering caseload.</p>
+<section id="caseload" class="level3">
+<h3 class="anchored" data-anchor-id="caseload">Caseload</h3>
+<div class="cell">
+<div class="cell-output-display">
 <div>
 <figure class="figure">
 <p><img src="Initial-Report_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
@@ -133,7 +242,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
-<p>This chart demonstrates the breakdown of MCM and RWSS cases in Greensboro between July 2025 and June 2026. From this chart, we can see that total cases stay relatively consistent across this time period, with the peak occuring in May 2026 at almost 250 cases. The lowest number of cases occured in September 2026. We can also see that consistently, MCM cases make up the majority of overall cases in Greensboro, often falling between 100-150 cases per month. In contrast, RWSS usually makes up 50-75 cases per month.</p>
+<p>Greensboro’s caseload ranged from 206 (September) to 248 (May). High Point’s ranged from 75 (March) to 113 (June). In June, Greensboro dropped by 32 clients (248 to 216) while High Point rose by 36 (77 to 113). Across the two zones, the caseload didn’t really changed (325 in May, 329 in June). This might show clients moving between zones or a change in how clients are assigned (confirm with THP). Each month’s caseload is a count of clients at that time.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -143,7 +252,20 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
+<p>This chart demonstrates the breakdown of MCM and RWSS cases in Greensboro between July 2025 and June 2026. From this chart, we can see that total cases stay relatively consistent across this time period, with the peak occuring in May 2026 at almost 250 cases. The lowest number of cases occured in September 2026. We can also see that consistently, MCM cases make up the majority of overall cases in Greensboro, often falling between 100-150 cases per month. In contrast, RWSS usually makes up 50-75 cases per month.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 <p>The above graph shows the caseloads in High Point of MCM and RWSS. Total cases are much lower for High Point than in Greensboro, with most months falling below 90 cases. The split between MCM and RWSS is also more even in High Point than it was for Greensboro, with RWSS contributing 30-45 cases per month and MCM contributing roughly 30-45 as well. Notably, June 2026 shows by far the highest total caseload, with over 105 cases. March 2026 marks the lowest total caseload during this time frame.</p>
+</section>
+<section id="contacts" class="level3">
+<h3 class="anchored" data-anchor-id="contacts">Contacts</h3>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -153,7 +275,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
-<p>The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to “other” ethnicity.</p>
+<p>Greensboro’s contacts were lowest in December (224) and highest in February (1,134). High Point went the opposite direction in December with a peak at 463, and then fell to 23 by June. Greensboro’s May total (338) is low mainly because “Other contacts” is 0 that month (see the next graph). These are counts of contacts, not counts of clients, so one client can be counted many times.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -163,7 +285,100 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
+<p>“Other contacts” is the largest type in both zones: 59% of Greensboro’s contacts (5,056 of 8,633) and 41% of High Point’s (750 of 1,847). Greensboro reports 0 “Other contacts” in May while phone calls, office visits, and home visits look normal, so this might be a month that was not reported or missing. High Point’s December shows an increases in every contact type. (Ask THP what counts as an “Other contact.”)</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 <p>The above plot shows total counts of visits and contacts.The most frequently coded form of contact was “other”, followed by phone calls which often fell between 150-300 calls per month. Office visits and home visits were the smallest of the contact categories, with Office visits often falling in the 100-200 visits per month range, and Home visits usually falling below 100 per month. Phone calls peaked in January and Febuary of 2026, as did Other contacts. In general, contact and visits have remained relatively constant, with the most noticeably spikes occuring in the winter of 2026 for Phone calls and Other contact.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Dividing by caseload allows us to compare the two zones a little more evenly. Over the year, Greensboro averaged about 3.1 contacts per caseload client each month (range: 0.95 in December to 4.71 in February). High Point averaged about 1.9, but it fell from 2.9 in July to 0.2 in June. The denominator is that month’s caseload in the same zone.</p>
+</section>
+<section id="referrals" class="level3">
+<h3 class="anchored" data-anchor-id="referrals">Referrals</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/total-referrals-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Greensboro made 2,122 referrals over the year, with a low of 75 in September and a high of 265 in February. High Point made 313, with a high of 88 in December and a low of 2 in April.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/referral-types-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In both zones, “Other” is the largest referral type (Greensboro: 511, High Point: 102). (Ask THP what is in that category). Greensboro’s next largest are Housing (428) and Transportation (420). High Point’s are Transportation (90) and Housing (41). These three types make up 64% of Greensboro’s referrals and 74% of High Point’s. Several High Point types are zero in most months. For example, Prevention &amp; Wellness has 0 referrals all year.</p>
+</section>
+<section id="services" class="level3">
+<h3 class="anchored" data-anchor-id="services">Services</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/services-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In Greensboro, bus passes jumped from February to May (117 to 221 a month) after a low of 5 in December, while in High Point bus passes peaked in December (122). Greensboro’s HIV education and adherence counseling is the largest service (1,442 for the year), and it was highest in July (177) and lowest in December (68).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/service-coordination-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Greensboro’s service coordination fell from 337 in July to 31 in December and then recovered to between 145 and 312 a month (2,361 for the year). High Point’s peaked at 109 in December and fell to 22 by June (651 for the year).</p>
+</section>
+<section id="financial-assistance" class="level3">
+<h3 class="anchored" data-anchor-id="financial-assistance">Financial assistance</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/financial-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Greensboro distributed $214,619 and High Point $51,078. Greensboro’s monthly total was lowest in December ($2,349) and highest in June ($47,500). Most of June is STRMU ($38,548, or 81% of the month). STRMU is Greensboro’s largest source over the year ($95,806, or 45%). High Point’s money is spread more evenly across the four sources, and its monthly total ranged from $1,711 (May) to $7,268 (December). High Point’s STRMU is $0 in 8 of 12 months.</p>
+</section>
+</section>
+<section id="higher-ground" class="level2">
+<h2 class="anchored" data-anchor-id="higher-ground">Higher Ground</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Initial-Report_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to “other” ethnicity.</p>
 </section>
 
 </main>

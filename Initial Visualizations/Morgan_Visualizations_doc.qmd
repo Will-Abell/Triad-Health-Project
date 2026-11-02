@@ -3,6 +3,7 @@ title: "Morgan Visualizations"
 author: "Morgan Kay"
 format: html
 ---
+
 ```{r}
 #| echo: false
 #| message: false
@@ -18,9 +19,6 @@ date_cleaned_2 <- cleaned_2 |>
   mutate(date = ymd(date))
 
 ```
-
-
-
 
 ```{r}
 #| echo: false
@@ -60,7 +58,9 @@ date_cleaned_1 |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 ```
+
 This chart demonstrates the breakdown of MCM and RWSS cases in Greensboro between July 2025 and June 2026. From this chart, we can see that total cases stay relatively consistent across this time period, with the peak occuring in May 2026 at almost 250 cases. The lowest number of cases occured in September 2026. We can also see that consistently, MCM cases make up the majority of overall cases in Greensboro, often falling between 100-150 cases per month. In contrast, RWSS usually makes up 50-75 cases per month.
+
 ```{r}
 #| echo: false
 category_columns <- c("value_hp_rwss_caseload", "value_hp_mcm_caseload")
@@ -98,7 +98,9 @@ date_cleaned_1 |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 ```
-The above graph shows the caseloads in High Point of MCM and RWSS. Total cases are much lower for High Point than in Greensboro, with most months falling below 90 cases. The split between MCM and RWSS is also more even in High Point than it was for Greensboro, with RWSS contributing 30-45 cases per month and MCM contributing roughly 30-45 as well. Notably, June 2026 shows by far the highest total caseload, with over 105 cases. March 2026 marks the lowest total caseload during this time frame. 
+
+The above graph shows the caseloads in High Point of MCM and RWSS. Total cases are much lower for High Point than in Greensboro, with most months falling below 90 cases. The split between MCM and RWSS is also more even in High Point than it was for Greensboro, with RWSS contributing 30-45 cases per month and MCM contributing roughly 30-45 as well. Notably, June 2026 shows by far the highest total caseload, with over 105 cases. March 2026 marks the lowest total caseload during this time frame.
+
 ```{r}
 #| echo: false
 higher_ground_clean<-read.csv("~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv")
@@ -107,6 +109,7 @@ date_higher_ground <- higher_ground_clean |>
   mutate(date = ymd(date))  # For dates like "2026-10-24"
 
 ```
+
 ```{r}
 #| echo: false
 library(tidyverse)
@@ -152,7 +155,9 @@ date_higher_ground|>
     ))+
         theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
-The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to "other" ethnicity. 
+
+The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to "other" ethnicity.
+
 ```{r}
 #| echo: false
 library(tidyverse)
@@ -200,4 +205,5 @@ date_cleaned_2|>
         theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 ```
-The above plot shows total counts of visits and contacts.The most frequently coded form of contact was "other", followed by phone calls which often fell between 150-300 calls per month. Office visits and home visits were the smallest of the contact categories, with Office visits often falling in the 100-200 visits per month range, and Home visits usually falling below 100 per month. Phone calls peaked in January and Febuary of 2026, as did Other contacts. In general, contact and visits have remained relatively constant, with the most noticeably spikes occuring in the winter of 2026 for Phone calls and Other contact. 
+
+The above plot shows total counts of visits and contacts.The most frequently coded form of contact was "other", followed by phone calls which often fell between 150-300 calls per month. Office visits and home visits were the smallest of the contact categories, with Office visits often falling in the 100-200 visits per month range, and Home visits usually falling below 100 per month. Phone calls peaked in January and Febuary of 2026, as did Other contacts. In general, contact and visits have remained relatively constant, with the most noticeably spikes occuring in the winter of 2026 for Phone calls and Other contact.

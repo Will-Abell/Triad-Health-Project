@@ -8,22 +8,37 @@ editor: visual
 
 This is an initial report to gauge an understanding of the visualizations and the direction of the project for the coming weeks. This is a preliminary report, so these are initial visualizations to map out the data for the project.
 
-## 
-
 ```{r}
+#| label: setup
 #| echo: false
 #| message: false
 #| warning: false
 
 library(tidyverse)
 library(janitor)
-gso <- read_csv("/Users/willabell/Triad-Health-Project/Data Cleaned/quarto_cleaning/clean_03_client_services_greensboro_files/03_gso_client_services_clean.csv")
+library(here)
+
+# ---- File paths (all relative to the project root via here()) ----
+gso_path   <- here("Data Cleaned", "quarto_cleaning",
+                   "clean_03_client_services_greensboro_files",
+                   "03_gso_client_services_clean.csv")
+hp_path    <- here("Data Cleaned", "quarto_cleaning",
+                   "clean_04_client_services_high_point",
+                   "04_hp_client_services_clean.csv")
+clean_file <- here("Data Cleaned", "quarto_cleaning", "clean_06_dashboard.qmd")
+goal_file  <- here("Data Cleaned", "Demographic data",
+                   "Agency Goal 1 - Target Population.xlsx")
+
+gso <- read_csv(gso_path)
 
 # Run the cleaning file's R code (without knitr::purl, which breaks inside a render)
-clean_file <- "/Users/willabell/Triad-Health-Project/Data Cleaned/quarto_cleaning/clean_06_dashboard.qmd"
 x <- readLines(clean_file)
 fence <- grepl("^```", x)
 eval(parse(text = x[cumsum(fence) %% 2 == 1 & !fence]), envir = globalenv())
+
+library(readxl)
+library(scales)
+library(lubridate)
 
 # Every chart's x-axis covers at least the full fiscal year (Jul–Jun)
 fy_limits <- function(x) c(min(x[1], as.Date("2025-06-16"), na.rm = TRUE),
@@ -32,6 +47,7 @@ scale_x_date <- function(..., limits = fy_limits) ggplot2::scale_x_date(..., lim
 ```
 
 ```{r}
+#| label: data-prevention
 #| echo: false
 #| message: false
 #| warning: false
@@ -54,72 +70,44 @@ prev <- prev |>
   outcome = factor(outcome, levels = c("Total persons tested", "HIV tests", "Syphilis tests",
                                        "Gonorrhea tests", "Chlamydia tests", "Condoms given",
                                        "Outreach events", "Condom stations")))
-#Year-to-date sums as a table
-prev |>
-  filter(report_month == max(report_month),
-         !is.na(ytd_positives)) |>
-  transmute(outcome,
-            ytd_total     = ytd,
-            ytd_positives,
-            positivity    = scales::percent(ytd_positives / ytd, accuracy = 0.1)) |>
-  arrange(outcome)
+
+# ---- Sexual health & wellness testing / outreach (monthly report) ----
+testing <- read.csv(
+  here("Data Cleaned", "01_sexual_health_wellness", "shw_3_testing.csv"),
+  check.names = FALSE
+)
+
+outreach <- read.csv(
+  here("Data Cleaned", "01_sexual_health_wellness", "shw_2_outreach.csv"),
+  check.names = FALSE
+)
+
+month_order <- c(
+  "Jul-25", "Aug-25", "Sep-25", "Oct-25",
+  "Nov-25", "Dec-25", "Jan-26", "Feb-26",
+  "Mar-26", "Apr-26", "May-26", "Jun-26"
+)
+
+report_data <- bind_rows(testing, outreach) |>
+  select(Metric, all_of(month_order)) |>
+  pivot_longer(
+    cols = -Metric,
+    names_to = "month",
+    values_to = "count"
+  ) |>
+  mutate(
+    month = factor(month, levels = month_order)
+  )
+
+burgundy <- "#6B1453"
+red <- "#C4343B"
 ```
 
-For the yearly tests for the organization, there ranges between a positive test rate of 0.1% and 7.2%. While HIV has nearly the same amount of tests as the other Sexually Transmitted infections, it has a significantly lower positive rate for the tests. This could be a result of many factors, including general prevalence in the community due to better access to Prep along with interventions that prevent high risk events, such as needle drives and community prevention.
-
 ```{r}
+#| label: data-target-populations
 #| echo: false
 #| message: false
 #| warning: false
-# Tests vs positives by month, with positivity rate labelled above each bar
-# Tests (bars, left axis) and positivity rate (line, right axis) by month
-pos_month <- prev |>
-  filter(!is.na(month_positives)) |>
-  mutate(rate = if_else(month > 0, month_positives / month, NA_real_))
-
-# scale factor so the rate line sits in the lower half, below the bar tops
-k <- max(pos_month$month, na.rm = TRUE) / max(pos_month$rate, na.rm = TRUE) * 0.55
-
-pos_month |>
-  ggplot(aes(report_month)) +
-  geom_col(aes(y = month), fill = "grey85", width = 22) +
-  geom_text(aes(y = month, label = month), vjust = -0.4, size = 2.5, colour = "grey40") +
-  geom_line(aes(y = rate * k), colour = "#C4343B", linewidth = 1) +
-  geom_point(aes(y = rate * k), colour = "#C4343B", size = 2.2) +
-  geom_text(data = \(d) filter(d, month_positives > 0),
-            aes(y = rate * k,
-                label = paste0(scales::percent(rate, accuracy = 0.1), "\n(", month_positives, ")")),
-            vjust = -0.35, size = 2.6, lineheight = 0.85, colour = "#6B1453", fontface = "bold") +
-  facet_wrap(~ outcome, ncol = 2) +
-  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
-  scale_y_continuous(name = "Tests per month (grey bars)",
-                     expand = expansion(mult = c(0, 0.15)),
-                     sec.axis = sec_axis(~ . / k, name = "Positivity rate (red line)",
-                                         labels = scales::percent)) +
-  coord_cartesian(clip = "off") +
-  labs(title = "Prevention & Outreach: tests and positivity rate by month",
-       subtitle = "Grey bars = tests run (count on top). Red line = % of tests positive; label = rate (number positive).",
-       x = NULL) +
-  theme_minimal(base_size = 11) +
-  theme(panel.spacing = unit(1.2, "lines"),
-        panel.grid.minor = element_blank(),
-        panel.grid.major.x = element_blank(),
-        strip.text = element_text(face = "bold", size = 11),
-        plot.title = element_text(face = "bold"),
-        axis.title.y.right = element_text(colour = "#C4343B"),
-        axis.text.y.right  = element_text(colour = "#C4343B"))
-```
-
-Looking at the total tests by month, there seems to be significantly less tests across all four diseases within November, December and January. With the relatively low sample size(about 100 tests per month), the frequency of positives tend to range a decent amount within a specific threshold. For many of the diseases, this oscillates close to 0, while for chlamydia it varies closer to 10. This indicates a higher prevalence of Chlamydia within the population being tested compared to other infections(with one between 5 and 10%), with most other infections having one close to 1%.
-
-```{r}
-#| echo: false
-#| message: false
-#| warning: false
-
-library(readxl)
-
-goal_file <- "/Users/willabell/Triad-Health-Project/Data Cleaned/Demographic data/Agency Goal 1 - Target Population.xlsx"
 
 # ---- Agency Goal 1: program totals by target population (builds goal, fy25) ----
 programs <- c("Testing", "Health Education", "Case Management", "Higher Ground",
@@ -188,12 +176,302 @@ demo_age <- demo |>
                       levels = c("Under 18", "18-24", "25-34", "35+")))
 ```
 
+```{r}
+#| label: data-client-services
+#| echo: false
+#| message: false
+#| warning: false
+
+# Stack the two zones into one table, then make the metric names match.
+# Example: "Gboro Caseload" and "HP Caseload" both become "Caseload".
+gso <- read_csv(gso_path)
+hp  <- read_csv(hp_path)
+
+thp <- bind_rows(gso, hp) |>
+  mutate(
+    metric = str_remove(metric, "^(Gboro|HP) "),
+    metric = str_remove(metric, " \\(HG included\\)"),
+    zone   = factor(zone, levels = c("Greensboro", "High Point"))
+  )
+
+zone_colors <- c("Greensboro" = "#C4343B", "High Point" = "#6B1453")
+
+contact_types  <- c("Phone calls", "Office visits", "Home visits", "Other contacts")
+service_types  <- c("HIV education / Tx Adherence Counseling", "Contact with family",
+                    "Bus passes (this # from Activity Logs)", "Toiletry Bags",
+                    "Grocery bags (this # from Activity Logs)",
+                    "Ensure & Glucerna (this # from Activity Logs)")
+dollar_types   <- c("$ RW", "MNT", "STRMU $", "$ other THP (Broadway cares, ST Pius X, etc)")
+referral_types <- unique(thp$metric[str_detect(thp$metric, "^Referral") &
+                                      thp$metric != "Referral - TOTAL ALL"])
+
+# Caseload and contacts files (wide format, one column per metric)
+cleaned_1 <- read.csv(here("Data Cleaned", "05_client_services_hp_and_gso",
+                           "cleaned_hp_gso_1_caseload.csv"))
+cleaned_2 <- read.csv(here("Data Cleaned", "05_client_services_hp_and_gso",
+                           "cleaned_hp_gso_2_contacts.csv"))
+
+date_cleaned_1 <- cleaned_1 |>
+  mutate(date = ymd(date))
+
+date_cleaned_2 <- cleaned_2 |>
+  mutate(date = ymd(date))
+
+# Higher Ground
+higher_ground_clean <- read.csv(here("Data Cleaned", "02_higher_ground",
+                                     "higher_ground_clean.csv"))
+
+date_higher_ground <- higher_ground_clean |>
+  mutate(date = ymd(date))
+```
+
+## Prevention & Testing
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 7
+#| fig-height: 3.5
+
+theme_set(
+  theme_minimal(base_size = 11) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      panel.grid.minor = element_blank()
+    )
+)
+
+patients <- report_data |>
+  filter(Metric == "Total Patients for the Month")
+
+ggplot(
+  patients,
+  aes(x = month, y = count, group = 1)
+) +
+  geom_line(
+    color = burgundy,
+    linewidth = 0.8
+  ) +
+  geom_point(
+    color = red,
+    size = 2.5
+  ) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(
+    title = "Reported Monthly Patient Counts",
+    x = NULL,
+    y = "Reported Patients"
+  )
+```
+
+Reported patient counts fell from 161 in July to 73 in December, then the counts increased to 166 in March. This variation identifies which months were busier or quieter periods that THP can examine alongside staffing and scheduling information. These are monthly counts, so people who return in different months might be counted more than once across the year.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+#Year-to-date sums as a table
+prev |>
+  filter(report_month == max(report_month),
+         !is.na(ytd_positives)) |>
+  transmute(outcome,
+            ytd_total     = ytd,
+            ytd_positives,
+            positivity    = scales::percent(ytd_positives / ytd, accuracy = 0.1)) |>
+  arrange(outcome) |>
+  knitr::kable()
+```
+
+For the yearly tests for the organization, there ranges between a positive test rate of 0.1% and 7.2%. While HIV has nearly the same amount of tests as the other Sexually Transmitted infections, it has a significantly lower positive rate for the tests. This could be a result of many factors, including general prevalence in the community due to better access to Prep along with interventions that prevent high risk events, such as needle drives and community prevention.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+# Tests (bars, left axis) and positivity rate (line, right axis) by month
+pos_month <- prev |>
+  filter(!is.na(month_positives)) |>
+  mutate(rate = if_else(month > 0, month_positives / month, NA_real_))
+
+# scale factor so the rate line sits in the lower half, below the bar tops
+k <- max(pos_month$month, na.rm = TRUE) / max(pos_month$rate, na.rm = TRUE) * 0.55
+
+pos_month |>
+  ggplot(aes(report_month)) +
+  geom_col(aes(y = month), fill = "grey85", width = 22) +
+  geom_text(aes(y = month, label = month), vjust = -0.4, size = 2.5, colour = "grey40") +
+  geom_line(aes(y = rate * k), colour = "#C4343B", linewidth = 1) +
+  geom_point(aes(y = rate * k), colour = "#C4343B", size = 2.2) +
+  geom_text(data = \(d) filter(d, month_positives > 0),
+            aes(y = rate * k,
+                label = paste0(scales::percent(rate, accuracy = 0.1), "\n(", month_positives, ")")),
+            vjust = -0.35, size = 2.6, lineheight = 0.85, colour = "#6B1453", fontface = "bold") +
+  facet_wrap(~ outcome, ncol = 2) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(name = "Tests per month (grey bars)",
+                     expand = expansion(mult = c(0, 0.15)),
+                     sec.axis = sec_axis(~ . / k, name = "Positivity rate (red line)",
+                                         labels = scales::percent)) +
+  coord_cartesian(clip = "off") +
+  labs(title = "Prevention & Outreach: tests and positivity rate by month",
+       subtitle = "Grey bars = tests run (count on top). Red line = % of tests positive; label = rate (number positive).",
+       x = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.spacing = unit(1.2, "lines"),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        strip.text = element_text(face = "bold", size = 11),
+        plot.title = element_text(face = "bold"),
+        axis.title.y.right = element_text(colour = "#C4343B"),
+        axis.text.y.right  = element_text(colour = "#C4343B"))
+```
+
 Looking at the total tests by month, there seems to be significantly less tests across all four diseases within November, December and January. With the relatively low sample size(about 100 tests per month), the frequency of positives tend to range a decent amount within a specific threshold. For many of the diseases, this oscillates close to 0, while for chlamydia it varies closer to 10. This indicates a higher prevalence of Chlamydia within the population being tested compared to other infections(with one between 5 and 10%), with most other infections having one close to 1%.
 
 ```{r}
 #| echo: false
 #| message: false
 #| warning: false
+#| fig-width: 7
+#| fig-height: 4.5
+
+tests <- report_data |>
+  filter(
+    Metric %in% c(
+      "HIV Tests",
+      "Syphilis Tests",
+      "Gonorrhea Tests",
+      "Chlamydia Tests"
+    )
+  )
+
+ggplot(
+  tests,
+  aes(x = month, y = count, group = 1)
+) +
+  geom_line(
+    color = burgundy,
+    linewidth = 0.8
+  ) +
+  geom_point(
+    color = red,
+    size = 2
+  ) +
+  facet_wrap(~ Metric, ncol = 2) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(
+    title = "Monthly Testing Across Four Test Types",
+    subtitle = "All panels use the same vertical scale",
+    x = NULL,
+    y = "Reported Tests"
+  )
+```
+
+All four types of testing reached their lowest reported counts in December and increased afterward, while following similar patient counts. Gonorrhea and chlamydia had the same counts every month, which might indicate a possible feature of paired testing or reporting. These figures measure testing activity, not positive results or infection rates.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 7
+#| fig-height: 4.5
+
+events <- report_data |>
+  filter(
+    Metric %in% c(
+      "Community Event (Tabling)",
+      "Testing Events"
+    )
+  ) |>
+  mutate(
+    activity = recode(
+      Metric,
+      "Community Event (Tabling)" = "Community Tabling Events",
+      "Testing Events" = "Testing Events"
+    )
+  )
+
+ggplot(
+  events,
+  aes(x = month, y = count)
+) +
+  geom_col(fill = red) +
+  facet_wrap(~ activity, ncol = 1) +
+  scale_y_continuous(
+    breaks = seq(0, 10, 2)
+  ) +
+  labs(
+    title = "Monthly Community and Testing Events",
+    subtitle = "Both panels use the same vertical scale",
+    x = NULL,
+    y = "Number of Events"
+  )
+```
+
+THP reported 40 community tabling events and 19 testing events during the year, with both activities peaking in June at 10 community events and 6 testing events. No events were reported in November or December. Does this indicate that no events occurred or if some information was missing?
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 7
+#| fig-height: 4.5
+
+education <- report_data |>
+  filter(
+    Metric %in% c(
+      "Health Education Sessions: HIV Seminars & Health Fairs",
+      "# of individuals that attended HIV Seminars & Health Fairs"
+    )
+  ) |>
+  mutate(
+    measure = recode(
+      Metric,
+      "Health Education Sessions: HIV Seminars & Health Fairs" =
+        "Education Sessions",
+      "# of individuals that attended HIV Seminars & Health Fairs" =
+        "Reported Attendance"
+    )
+  )
+
+ggplot(
+  education,
+  aes(x = month, y = count)
+) +
+  geom_col(fill = red) +
+  geom_text(
+    aes(label = count),
+    vjust = -0.4,
+    size = 3
+  ) +
+  facet_wrap(
+    ~ measure,
+    ncol = 1,
+    scales = "free_y"
+  ) +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.2))
+  ) +
+  labs(
+    title = "Monthly Education Sessions and Attendance",
+    subtitle = "Panels use different vertical scales",
+    x = NULL,
+    y = "Reported Count"
+  )
+```
+
+Education sessions occurred every month, with 22 sessions and a total attendance count of 126 during the year. Monthly attendance ranged from 2 in February to 24 in June, with one to three sessions held each month. This suggest whether there is difference in event topics, promotion, or recording attendance that would lead to this variation.
+
+## Target Populations
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
 #Year-to-date testing by population
 fy25 |>
   filter(program == "Testing") |>
@@ -215,6 +493,7 @@ Looking at the total testing per month by target population, there is a generall
 #| echo: false
 #| message: false
 #| warning: false
+
 #Age composition over time
 age_month <- demo_age |>
   summarise(count = sum(count), .by = c(population, age, report_month))
@@ -256,63 +535,46 @@ Each row in the data is one metric in one month in one zone. All numbers are mon
 #| echo: false
 #| message: false
 #| warning: false
-library(tidyverse)
-library(scales)
-library(here)
 
-# Put the two CSV files in the same folder as this .qmd file
-gso <- read_csv(here("Data Cleaned", "quarto_cleaning",
-                     "clean_03_client_services_greensboro_files",
-                     "03_gso_client_services_clean.csv"))
-hp  <- read_csv(here("Data Cleaned", "quarto_cleaning",
-                     "clean_04_client_services_high_point",
-                     "04_hp_client_services_clean.csv"))
-# Stack the two zones into one table, then make the metric names match.
-# Example: "Gboro Caseload" and "HP Caseload" both become "Caseload".
-thp <- bind_rows(gso, hp) |>
-  mutate(
-    metric = str_remove(metric, "^(Gboro|HP) "),
-    metric = str_remove(metric, " \\(HG included\\)"),
-    zone   = factor(zone, levels = c("Greensboro", "High Point"))
-  )
-
-zone_colors <- c("Greensboro" = "#C4343B", "High Point" = "#6B1453")
 theme_set(theme_minimal(base_size = 12))
+
+thp |>
+  filter(metric %in% c("TOTAL CONTACTS", "Referral - TOTAL ALL",
+                       "Service coordination", "TOTAL $")) |>
+  group_by(zone, metric) |>
+  summarise(total = sum(value), .groups = "drop") |>
+  pivot_wider(names_from = zone, values_from = total) |>
+  knitr::kable(digits = 0, format.args = list(big.mark = ","))
 ```
+
+Greensboro reported more activity than High Point: 8,633 contacts (High Point: 1,847), 2,122 referrals (313), 2,361 service coordination (651), and \$214,619 in financial assistance (\$51,078). Greensboro also has a larger caseload (about 230 clients a month, compared with about 82 in High Point). We have to compare the totals while considering caseload.
+
+### Caseload
 
 ```{r}
 #| echo: false
 #| message: false
 #| warning: false
-contact_types  <- c("Phone calls", "Office visits", "Home visits", "Other contacts")
-service_types  <- c("HIV education / Tx Adherence Counseling", "Contact with family",
-                    "Bus passes (this # from Activity Logs)", "Toiletry Bags",
-                    "Grocery bags (this # from Activity Logs)",
-                    "Ensure & Glucerna (this # from Activity Logs)")
-dollar_types   <- c("$ RW", "MNT", "STRMU $", "$ other THP (Broadway cares, ST Pius X, etc)")
-referral_types <- unique(thp$metric[str_detect(thp$metric, "^Referral") &
-                                      thp$metric != "Referral - TOTAL ALL"])
+
+thp |>
+  filter(metric == "Caseload") |>
+  ggplot(aes(x = month, y = value, color = zone)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = zone_colors) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  expand_limits(y = 0) +
+  labs(title = "Monthly caseload by zone", x = NULL,
+       y = "Clients on caseload", color = NULL)
 ```
+
+Greensboro's caseload ranged from 206 (September) to 248 (May). High Point's ranged from 75 (March) to 113 (June). In June, Greensboro dropped by 32 clients (248 to 216) while High Point rose by 36 (77 to 113). Across the two zones, the caseload didn't really changed (325 in May, 329 in June). This might show clients moving between zones or a change in how clients are assigned (confirm with THP). Each month's caseload is a count of clients at that time.
 
 ```{r}
 #| echo: false
 #| message: false
 #| warning: false
-library(tidyverse)
 
-cleaned_1<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_1_caseload.csv")
-cleaned_2<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_2_contacts.csv")
-date_cleaned_1 <- cleaned_1 |>
-  mutate(date = ymd(date))
-
-date_cleaned_2 <- cleaned_2 |>
-  mutate(date = ymd(date))
-```
-
-```{r}
-#| echo: false
-#| message: false
-#| warning: false
 category_columns <- c("value_gboro_rwss_caseload", "value_gboro_mcm_caseload")
 
 date_cleaned_1 |>
@@ -347,7 +609,6 @@ date_cleaned_1 |>
   ) +
   theme_minimal(base_size = 11)+
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
-
 ```
 
 This chart demonstrates the breakdown of MCM and RWSS cases in Greensboro between July 2025 and June 2026. From this chart, we can see that total cases stay relatively consistent across this time period, with the peak occuring in May 2026 at almost 250 cases. The lowest number of cases occured in September 2026. We can also see that consistently, MCM cases make up the majority of overall cases in Greensboro, often falling between 100-150 cases per month. In contrast, RWSS usually makes up 50-75 cases per month.
@@ -356,7 +617,9 @@ This chart demonstrates the breakdown of MCM and RWSS cases in Greensboro betwee
 #| echo: false
 #| message: false
 #| warning: false
+
 category_columns <- c("value_hp_rwss_caseload", "value_hp_mcm_caseload")
+
 date_cleaned_1 |>
   pivot_longer(
     cols = all_of(category_columns),
@@ -389,30 +652,260 @@ date_cleaned_1 |>
   ) +
   theme_minimal(base_size = 11)+
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
-
 ```
 
 The above graph shows the caseloads in High Point of MCM and RWSS. Total cases are much lower for High Point than in Greensboro, with most months falling below 90 cases. The split between MCM and RWSS is also more even in High Point than it was for Greensboro, with RWSS contributing 30-45 cases per month and MCM contributing roughly 30-45 as well. Notably, June 2026 shows by far the highest total caseload, with over 105 cases. March 2026 marks the lowest total caseload during this time frame.
 
+### Contacts
+
 ```{r}
 #| echo: false
 #| message: false
 #| warning: false
-higher_ground_clean<-read.csv("~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv")
 
-date_higher_ground <- higher_ground_clean |>
-  mutate(date = ymd(date))  # For dates like "2026-10-24"
-
+thp |>
+  filter(metric == "TOTAL CONTACTS") |>
+  ggplot(aes(x = month, y = value, fill = zone)) +
+  geom_col(width = 20, show.legend = FALSE) +
+  geom_text(aes(label = comma(value)), vjust = -0.4, size = 3) +
+  facet_wrap(~ zone, ncol = 1, scales = "free_y") +
+  scale_fill_manual(values = zone_colors) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Total contacts by month", subtitle = "Vertical scales differ between zones",
+       x = NULL, y = "Contacts")
 ```
 
+Greensboro's contacts were lowest in December (224) and highest in February (1,134). High Point went the opposite direction in December with a peak at 463, and then fell to 23 by June. Greensboro's May total (338) is low mainly because "Other contacts" is 0 that month (see the next graph). These are counts of contacts, not counts of clients, so one client can be counted many times.
+
 ```{r}
 #| echo: false
 #| message: false
 #| warning: false
-library(tidyverse)
-library(lubridate)
 
-# Replace these with the columns you want to plot
+thp |>
+  filter(metric %in% contact_types) |>
+  mutate(metric = factor(metric, levels = rev(contact_types))) |>
+  ggplot(aes(x = month, y = value, fill = metric)) +
+  geom_col(width = 20) +
+  facet_wrap(~ zone, ncol = 1, scales = "free_y") +
+  scale_fill_manual(values = c("Phone calls" = "#237A83", "Office visits" = "#72549A",
+                               "Home visits" = "#D89B36", "Other contacts" = "#AAAAAA")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  labs(title = "Contacts by type", x = NULL, y = "Contacts", fill = NULL)
+```
+
+"Other contacts" is the largest type in both zones: 59% of Greensboro's contacts (5,056 of 8,633) and 41% of High Point's (750 of 1,847). Greensboro reports 0 "Other contacts" in May while phone calls, office visits, and home visits look normal, so this might be a month that was not reported or missing. High Point's December shows an increases in every contact type. (Ask THP what counts as an "Other contact.")
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+columns_to_plot <- c(
+  "value_office_visits",
+  "value_phone_calls", 
+  "value_home_visits", 
+  "value_other_contacts"
+)
+
+date_cleaned_2|>
+  pivot_longer(
+    cols = all_of(columns_to_plot),
+    names_to = "contacts",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), contacts) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, colour = contacts)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+    scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Aggregate Visits and Contacts (High Point and Greensboro)",
+    x = NULL,
+    y = "Total Count",
+    colour = "Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  scale_colour_manual(
+    values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E"),
+    labels = c(
+      "value_office_visits" = "Office Visits",
+  "value_phone_calls" = "Phone Calls", 
+  "value_home_visits" = "Home Visits",
+  "value_total_contacts" = "Contacts", 
+  "value_other_contacts" = "Other Contacts"
+    ))+
+        theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The above plot shows total counts of visits and contacts.The most frequently coded form of contact was "other", followed by phone calls which often fell between 150-300 calls per month. Office visits and home visits were the smallest of the contact categories, with Office visits often falling in the 100-200 visits per month range, and Home visits usually falling below 100 per month. Phone calls peaked in January and Febuary of 2026, as did Other contacts. In general, contact and visits have remained relatively constant, with the most noticeably spikes occuring in the winter of 2026 for Phone calls and Other contact.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+caseload <- thp |>
+  filter(metric == "Caseload") |>
+  select(zone, month, caseload = value)
+
+contacts_per_client <- thp |>
+  filter(metric == "TOTAL CONTACTS") |>
+  select(zone, month, contacts = value) |>
+  left_join(caseload, by = c("zone", "month")) |>
+  mutate(contacts_per_client = contacts / caseload)
+
+ggplot(contacts_per_client, aes(x = month, y = contacts_per_client, color = zone)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = zone_colors) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  expand_limits(y = 0) +
+  labs(title = "Contacts per caseload client", x = NULL,
+       y = "Contacts ÷ clients on caseload", color = NULL)
+```
+
+Dividing by caseload allows us to compare the two zones a little more evenly. Over the year, Greensboro averaged about 3.1 contacts per caseload client each month (range: 0.95 in December to 4.71 in February). High Point averaged about 1.9, but it fell from 2.9 in July to 0.2 in June. The denominator is that month's caseload in the same zone.
+
+### Referrals
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: total-referrals
+#| fig-width: 9
+#| fig-height: 6
+
+thp |>
+  filter(metric == "Referral - TOTAL ALL") |>
+  ggplot(aes(x = month, y = value, fill = zone)) +
+  geom_col(width = 20, show.legend = FALSE) +
+  geom_text(aes(label = value), vjust = -0.4, size = 3) +
+  facet_wrap(~ zone, ncol = 1, scales = "free_y") +
+  scale_fill_manual(values = zone_colors) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Total referrals by month", subtitle = "Vertical scales differ between zones",
+       x = NULL, y = "Referrals")
+```
+
+Greensboro made 2,122 referrals over the year, with a low of 75 in September and a high of 265 in February. High Point made 313, with a high of 88 in December and a low of 2 in April.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: referral-types
+#| fig-width: 10
+#| fig-height: 6
+
+referral_totals <- thp |>
+  filter(metric %in% referral_types) |>
+  mutate(referral_type = str_remove(metric, "^Referral - ")) |>
+  group_by(zone, referral_type) |>
+  summarise(total = sum(value), .groups = "drop")
+
+ggplot(referral_totals, aes(x = total, y = reorder(referral_type, total), fill = zone)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = total), hjust = -0.15, size = 3) +
+  facet_wrap(~ zone, scales = "free_x") +
+  scale_fill_manual(values = zone_colors) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.2))) +
+  labs(title = "Referrals by type, full year", x = "Referrals", y = NULL)
+```
+
+In both zones, "Other" is the largest referral type (Greensboro: 511, High Point: 102). (Ask THP what is in that category). Greensboro's next largest are Housing (428) and Transportation (420). High Point's are Transportation (90) and Housing (41). These three types make up 64% of Greensboro's referrals and 74% of High Point's. Several High Point types are zero in most months. For example, Prevention & Wellness has 0 referrals all year.
+
+### Services
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: services
+#| fig-width: 10
+#| fig-height: 8
+
+thp |>
+  filter(metric %in% service_types) |>
+  mutate(service = str_remove(metric, " \\(this # from Activity Logs\\)")) |>
+  ggplot(aes(x = month, y = value, color = zone)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.5) +
+  facet_wrap(~ service, scales = "free_y", ncol = 2) +
+  scale_color_manual(values = zone_colors) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  expand_limits(y = 0) +
+  labs(title = "Monthly services by type",
+       subtitle = "Vertical scales differ across panels; compare trends within each panel",
+       x = NULL, y = "Reported count", color = NULL)
+```
+
+In Greensboro, bus passes jumped from February to May (117 to 221 a month) after a low of 5 in December, while in High Point bus passes peaked in December (122). Greensboro's HIV education and adherence counseling is the largest service (1,442 for the year), and it was highest in July (177) and lowest in December (68).
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: service-coordination
+#| fig-width: 9
+#| fig-height: 4.5
+
+thp |>
+  filter(metric == "Service coordination") |>
+  ggplot(aes(x = month, y = value, color = zone)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = zone_colors) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  expand_limits(y = 0) +
+  labs(title = "Service coordination by month", x = NULL, y = "Reported count", color = NULL)
+```
+
+Greensboro's service coordination fell from 337 in July to 31 in December and then recovered to between 145 and 312 a month (2,361 for the year). High Point's peaked at 109 in December and fell to 22 by June (651 for the year).
+
+### Financial assistance
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| label: financial
+#| fig-width: 9
+#| fig-height: 6.5
+
+thp |>
+  filter(metric %in% dollar_types) |>
+  mutate(source = recode(metric,
+    "$ RW" = "RW", "MNT" = "MNT", "STRMU $" = "STRMU",
+    "$ other THP (Broadway cares, ST Pius X, etc)" = "Other THP funds")) |>
+  ggplot(aes(x = month, y = value, fill = source)) +
+  geom_col(width = 20) +
+  facet_wrap(~ zone, ncol = 1, scales = "free_y") +
+  scale_fill_manual(values = c("RW" = "#237A83", "MNT" = "#72549A",
+                               "STRMU" = "#C4343B", "Other THP funds" = "#D89B36")) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(labels = dollar) +
+  labs(title = "Financial assistance by funding source",
+       subtitle = "Vertical scales differ between zones",
+       x = NULL, y = "Dollars", fill = NULL)
+```
+
+Greensboro distributed \$214,619 and High Point \$51,078. Greensboro's monthly total was lowest in December (\$2,349) and highest in June (\$47,500). Most of June is STRMU (\$38,548, or 81% of the month). STRMU is Greensboro's largest source over the year (\$95,806, or 45%). High Point's money is spread more evenly across the four sources, and its monthly total ranged from \$1,711 (May) to \$7,268 (December). High Point's STRMU is \$0 in 8 of 12 months.
+
+## Higher Ground
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
 columns_to_plot <- c(
   "value_african_american_members",
   "value_white_members", 
@@ -455,54 +948,3 @@ date_higher_ground|>
 
 The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to "other" ethnicity.
 
-```{r}
-#| echo: false
-#| message: false
-#| warning: false
-library(tidyverse)
-library(lubridate)
-
-# Replace these with the columns you want to plot
-columns_to_plot <- c(
-  "value_office_visits",
-  "value_phone_calls", 
-  "value_home_visits", 
-  "value_other_contacts"
-)
-
-date_cleaned_2|>
-  pivot_longer(
-    cols = all_of(columns_to_plot),
-    names_to = "contacts",
-    values_to = "count"
-  ) |>
-  group_by(month = floor_date(date, "month"), contacts) |>
-  summarise(
-    total = sum(count, na.rm = TRUE),
-    .groups = "drop"
-  ) |>
-  ggplot(aes(month, total, colour = contacts)) +
-  geom_line(linewidth = 0.8) +
-  geom_point() +
-    scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
-  labs(
-    title = "Aggregate Visits and Contacts (High Point and Greensboro)",
-    x = NULL,
-    y = "Total Count",
-    colour = "Type"
-  ) +
-  theme_minimal(base_size = 11)+
-  scale_colour_manual(
-    values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E"),
-    labels = c(
-      "value_office_visits" = "Office Visits",
-  "value_phone_calls" = "Phone Calls", 
-  "value_home_visits" = "Home Visits",
-  "value_total_contacts" = "Contacts", 
-  "value_other_contacts" = "Other Contacts"
-    ))+
-        theme(axis.text.x = element_text(angle = 45, hjust = 1))
-
-```
-
-The above plot shows total counts of visits and contacts.The most frequently coded form of contact was "other", followed by phone calls which often fell between 150-300 calls per month. Office visits and home visits were the smallest of the contact categories, with Office visits often falling in the 100-200 visits per month range, and Home visits usually falling below 100 per month. Phone calls peaked in January and Febuary of 2026, as did Other contacts. In general, contact and visits have remained relatively constant, with the most noticeably spikes occuring in the winter of 2026 for Phone calls and Other contact.

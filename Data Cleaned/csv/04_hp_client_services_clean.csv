@@ -1,0 +1,409 @@
+metric,month,value,category,zone
+HP Caseload,2025-07-01,85,caseload,High Point
+HP Caseload,2025-08-01,83,caseload,High Point
+HP Caseload,2025-09-01,79,caseload,High Point
+HP Caseload,2025-10-01,81,caseload,High Point
+HP Caseload,2025-11-01,80,caseload,High Point
+HP Caseload,2025-12-01,76,caseload,High Point
+HP Caseload,2026-01-01,76,caseload,High Point
+HP Caseload,2026-02-01,77,caseload,High Point
+HP Caseload,2026-03-01,75,caseload,High Point
+HP Caseload,2026-04-01,77,caseload,High Point
+HP Caseload,2026-05-01,77,caseload,High Point
+HP Caseload,2026-06-01,113,caseload,High Point
+HP MCM Caseload,2025-07-01,49,caseload,High Point
+HP MCM Caseload,2025-08-01,47,caseload,High Point
+HP MCM Caseload,2025-09-01,43,caseload,High Point
+HP MCM Caseload,2025-10-01,41,caseload,High Point
+HP MCM Caseload,2025-11-01,42,caseload,High Point
+HP MCM Caseload,2025-12-01,38,caseload,High Point
+HP MCM Caseload,2026-01-01,38,caseload,High Point
+HP MCM Caseload,2026-02-01,38,caseload,High Point
+HP MCM Caseload,2026-03-01,35,caseload,High Point
+HP MCM Caseload,2026-04-01,36,caseload,High Point
+HP MCM Caseload,2026-05-01,34,caseload,High Point
+HP MCM Caseload,2026-06-01,70,caseload,High Point
+HP RWSS Caseload,2025-07-01,36,caseload,High Point
+HP RWSS Caseload,2025-08-01,36,caseload,High Point
+HP RWSS Caseload,2025-09-01,36,caseload,High Point
+HP RWSS Caseload,2025-10-01,40,caseload,High Point
+HP RWSS Caseload,2025-11-01,38,caseload,High Point
+HP RWSS Caseload,2025-12-01,38,caseload,High Point
+HP RWSS Caseload,2026-01-01,38,caseload,High Point
+HP RWSS Caseload,2026-02-01,39,caseload,High Point
+HP RWSS Caseload,2026-03-01,40,caseload,High Point
+HP RWSS Caseload,2026-04-01,41,caseload,High Point
+HP RWSS Caseload,2026-05-01,43,caseload,High Point
+HP RWSS Caseload,2026-06-01,43,caseload,High Point
+Phone calls,2025-07-01,104,contacts,High Point
+Phone calls,2025-08-01,75,contacts,High Point
+Phone calls,2025-09-01,60,contacts,High Point
+Phone calls,2025-10-01,61,contacts,High Point
+Phone calls,2025-11-01,58,contacts,High Point
+Phone calls,2025-12-01,119,contacts,High Point
+Phone calls,2026-01-01,65,contacts,High Point
+Phone calls,2026-02-01,49,contacts,High Point
+Phone calls,2026-03-01,57,contacts,High Point
+Phone calls,2026-04-01,49,contacts,High Point
+Phone calls,2026-05-01,23,contacts,High Point
+Phone calls,2026-06-01,14,contacts,High Point
+Office visits,2025-07-01,21,contacts,High Point
+Office visits,2025-08-01,15,contacts,High Point
+Office visits,2025-09-01,22,contacts,High Point
+Office visits,2025-10-01,13,contacts,High Point
+Office visits,2025-11-01,10,contacts,High Point
+Office visits,2025-12-01,65,contacts,High Point
+Office visits,2026-01-01,7,contacts,High Point
+Office visits,2026-02-01,9,contacts,High Point
+Office visits,2026-03-01,17,contacts,High Point
+Office visits,2026-04-01,17,contacts,High Point
+Office visits,2026-05-01,14,contacts,High Point
+Office visits,2026-06-01,3,contacts,High Point
+Home visits,2025-07-01,25,contacts,High Point
+Home visits,2025-08-01,14,contacts,High Point
+Home visits,2025-09-01,6,contacts,High Point
+Home visits,2025-10-01,18,contacts,High Point
+Home visits,2025-11-01,6,contacts,High Point
+Home visits,2025-12-01,18,contacts,High Point
+Home visits,2026-01-01,13,contacts,High Point
+Home visits,2026-02-01,12,contacts,High Point
+Home visits,2026-03-01,11,contacts,High Point
+Home visits,2026-04-01,11,contacts,High Point
+Home visits,2026-05-01,15,contacts,High Point
+Home visits,2026-06-01,1,contacts,High Point
+Other contacts,2025-07-01,97,contacts,High Point
+Other contacts,2025-08-01,95,contacts,High Point
+Other contacts,2025-09-01,81,contacts,High Point
+Other contacts,2025-10-01,48,contacts,High Point
+Other contacts,2025-11-01,20,contacts,High Point
+Other contacts,2025-12-01,261,contacts,High Point
+Other contacts,2026-01-01,22,contacts,High Point
+Other contacts,2026-02-01,70,contacts,High Point
+Other contacts,2026-03-01,23,contacts,High Point
+Other contacts,2026-04-01,19,contacts,High Point
+Other contacts,2026-05-01,9,contacts,High Point
+Other contacts,2026-06-01,5,contacts,High Point
+TOTAL CONTACTS,2025-07-01,247,contacts,High Point
+TOTAL CONTACTS,2025-08-01,199,contacts,High Point
+TOTAL CONTACTS,2025-09-01,169,contacts,High Point
+TOTAL CONTACTS,2025-10-01,140,contacts,High Point
+TOTAL CONTACTS,2025-11-01,94,contacts,High Point
+TOTAL CONTACTS,2025-12-01,463,contacts,High Point
+TOTAL CONTACTS,2026-01-01,107,contacts,High Point
+TOTAL CONTACTS,2026-02-01,140,contacts,High Point
+TOTAL CONTACTS,2026-03-01,108,contacts,High Point
+TOTAL CONTACTS,2026-04-01,96,contacts,High Point
+TOTAL CONTACTS,2026-05-01,61,contacts,High Point
+TOTAL CONTACTS,2026-06-01,23,contacts,High Point
+Referral - Medical,2025-07-01,4,referrals,High Point
+Referral - Medical,2025-08-01,1,referrals,High Point
+Referral - Medical,2025-09-01,0,referrals,High Point
+Referral - Medical,2025-10-01,0,referrals,High Point
+Referral - Medical,2025-11-01,1,referrals,High Point
+Referral - Medical,2025-12-01,6,referrals,High Point
+Referral - Medical,2026-01-01,3,referrals,High Point
+Referral - Medical,2026-02-01,5,referrals,High Point
+Referral - Medical,2026-03-01,0,referrals,High Point
+Referral - Medical,2026-04-01,0,referrals,High Point
+Referral - Medical,2026-05-01,0,referrals,High Point
+Referral - Medical,2026-06-01,0,referrals,High Point
+Referral - Dental,2025-07-01,3,referrals,High Point
+Referral - Dental,2025-08-01,1,referrals,High Point
+Referral - Dental,2025-09-01,0,referrals,High Point
+Referral - Dental,2025-10-01,0,referrals,High Point
+Referral - Dental,2025-11-01,0,referrals,High Point
+Referral - Dental,2025-12-01,2,referrals,High Point
+Referral - Dental,2026-01-01,0,referrals,High Point
+Referral - Dental,2026-02-01,1,referrals,High Point
+Referral - Dental,2026-03-01,0,referrals,High Point
+Referral - Dental,2026-04-01,0,referrals,High Point
+Referral - Dental,2026-05-01,0,referrals,High Point
+Referral - Dental,2026-06-01,0,referrals,High Point
+Referral - Mental Health,2025-07-01,2,referrals,High Point
+Referral - Mental Health,2025-08-01,0,referrals,High Point
+Referral - Mental Health,2025-09-01,1,referrals,High Point
+Referral - Mental Health,2025-10-01,2,referrals,High Point
+Referral - Mental Health,2025-11-01,1,referrals,High Point
+Referral - Mental Health,2025-12-01,4,referrals,High Point
+Referral - Mental Health,2026-01-01,0,referrals,High Point
+Referral - Mental Health,2026-02-01,2,referrals,High Point
+Referral - Mental Health,2026-03-01,1,referrals,High Point
+Referral - Mental Health,2026-04-01,0,referrals,High Point
+Referral - Mental Health,2026-05-01,0,referrals,High Point
+Referral - Mental Health,2026-06-01,0,referrals,High Point
+Referral - Substance Use,2025-07-01,0,referrals,High Point
+Referral - Substance Use,2025-08-01,0,referrals,High Point
+Referral - Substance Use,2025-09-01,0,referrals,High Point
+Referral - Substance Use,2025-10-01,0,referrals,High Point
+Referral - Substance Use,2025-11-01,0,referrals,High Point
+Referral - Substance Use,2025-12-01,1,referrals,High Point
+Referral - Substance Use,2026-01-01,0,referrals,High Point
+Referral - Substance Use,2026-02-01,0,referrals,High Point
+Referral - Substance Use,2026-03-01,0,referrals,High Point
+Referral - Substance Use,2026-04-01,0,referrals,High Point
+Referral - Substance Use,2026-05-01,0,referrals,High Point
+Referral - Substance Use,2026-06-01,0,referrals,High Point
+Referral - Human service (not MH or SA),2025-07-01,1,referrals,High Point
+Referral - Human service (not MH or SA),2025-08-01,1,referrals,High Point
+Referral - Human service (not MH or SA),2025-09-01,1,referrals,High Point
+Referral - Human service (not MH or SA),2025-10-01,1,referrals,High Point
+Referral - Human service (not MH or SA),2025-11-01,1,referrals,High Point
+Referral - Human service (not MH or SA),2025-12-01,3,referrals,High Point
+Referral - Human service (not MH or SA),2026-01-01,2,referrals,High Point
+Referral - Human service (not MH or SA),2026-02-01,1,referrals,High Point
+Referral - Human service (not MH or SA),2026-03-01,3,referrals,High Point
+Referral - Human service (not MH or SA),2026-04-01,0,referrals,High Point
+Referral - Human service (not MH or SA),2026-05-01,0,referrals,High Point
+Referral - Human service (not MH or SA),2026-06-01,0,referrals,High Point
+Referral - Housing,2025-07-01,6,referrals,High Point
+Referral - Housing,2025-08-01,2,referrals,High Point
+Referral - Housing,2025-09-01,1,referrals,High Point
+Referral - Housing,2025-10-01,4,referrals,High Point
+Referral - Housing,2025-11-01,6,referrals,High Point
+Referral - Housing,2025-12-01,12,referrals,High Point
+Referral - Housing,2026-01-01,3,referrals,High Point
+Referral - Housing,2026-02-01,2,referrals,High Point
+Referral - Housing,2026-03-01,5,referrals,High Point
+Referral - Housing,2026-04-01,0,referrals,High Point
+Referral - Housing,2026-05-01,0,referrals,High Point
+Referral - Housing,2026-06-01,0,referrals,High Point
+Referral - Food pantries,2025-07-01,8,referrals,High Point
+Referral - Food pantries,2025-08-01,0,referrals,High Point
+Referral - Food pantries,2025-09-01,0,referrals,High Point
+Referral - Food pantries,2025-10-01,0,referrals,High Point
+Referral - Food pantries,2025-11-01,0,referrals,High Point
+Referral - Food pantries,2025-12-01,1,referrals,High Point
+Referral - Food pantries,2026-01-01,0,referrals,High Point
+Referral - Food pantries,2026-02-01,1,referrals,High Point
+Referral - Food pantries,2026-03-01,0,referrals,High Point
+Referral - Food pantries,2026-04-01,0,referrals,High Point
+Referral - Food pantries,2026-05-01,0,referrals,High Point
+Referral - Food pantries,2026-06-01,0,referrals,High Point
+Referral - Transportation,2025-07-01,7,referrals,High Point
+Referral - Transportation,2025-08-01,7,referrals,High Point
+Referral - Transportation,2025-09-01,2,referrals,High Point
+Referral - Transportation,2025-10-01,15,referrals,High Point
+Referral - Transportation,2025-11-01,6,referrals,High Point
+Referral - Transportation,2025-12-01,33,referrals,High Point
+Referral - Transportation,2026-01-01,3,referrals,High Point
+Referral - Transportation,2026-02-01,4,referrals,High Point
+Referral - Transportation,2026-03-01,3,referrals,High Point
+Referral - Transportation,2026-04-01,1,referrals,High Point
+Referral - Transportation,2026-05-01,4,referrals,High Point
+Referral - Transportation,2026-06-01,5,referrals,High Point
+Referral - Other,2025-07-01,21,referrals,High Point
+Referral - Other,2025-08-01,20,referrals,High Point
+Referral - Other,2025-09-01,12,referrals,High Point
+Referral - Other,2025-10-01,10,referrals,High Point
+Referral - Other,2025-11-01,10,referrals,High Point
+Referral - Other,2025-12-01,12,referrals,High Point
+Referral - Other,2026-01-01,4,referrals,High Point
+Referral - Other,2026-02-01,10,referrals,High Point
+Referral - Other,2026-03-01,1,referrals,High Point
+Referral - Other,2026-04-01,1,referrals,High Point
+Referral - Other,2026-05-01,0,referrals,High Point
+Referral - Other,2026-06-01,1,referrals,High Point
+Referral - THP Peer Support,2025-07-01,0,referrals,High Point
+Referral - THP Peer Support,2025-08-01,0,referrals,High Point
+Referral - THP Peer Support,2025-09-01,0,referrals,High Point
+Referral - THP Peer Support,2025-10-01,0,referrals,High Point
+Referral - THP Peer Support,2025-11-01,1,referrals,High Point
+Referral - THP Peer Support,2025-12-01,1,referrals,High Point
+Referral - THP Peer Support,2026-01-01,0,referrals,High Point
+Referral - THP Peer Support,2026-02-01,0,referrals,High Point
+Referral - THP Peer Support,2026-03-01,0,referrals,High Point
+Referral - THP Peer Support,2026-04-01,0,referrals,High Point
+Referral - THP Peer Support,2026-05-01,0,referrals,High Point
+Referral - THP Peer Support,2026-06-01,0,referrals,High Point
+Referral - Higher Ground,2025-07-01,0,referrals,High Point
+Referral - Higher Ground,2025-08-01,0,referrals,High Point
+Referral - Higher Ground,2025-09-01,0,referrals,High Point
+Referral - Higher Ground,2025-10-01,0,referrals,High Point
+Referral - Higher Ground,2025-11-01,0,referrals,High Point
+Referral - Higher Ground,2025-12-01,13,referrals,High Point
+Referral - Higher Ground,2026-01-01,0,referrals,High Point
+Referral - Higher Ground,2026-02-01,0,referrals,High Point
+Referral - Higher Ground,2026-03-01,0,referrals,High Point
+Referral - Higher Ground,2026-04-01,0,referrals,High Point
+Referral - Higher Ground,2026-05-01,0,referrals,High Point
+Referral - Higher Ground,2026-06-01,0,referrals,High Point
+Referral - Prevention & Wellness,2025-07-01,0,referrals,High Point
+Referral - Prevention & Wellness,2025-08-01,0,referrals,High Point
+Referral - Prevention & Wellness,2025-09-01,0,referrals,High Point
+Referral - Prevention & Wellness,2025-10-01,0,referrals,High Point
+Referral - Prevention & Wellness,2025-11-01,0,referrals,High Point
+Referral - Prevention & Wellness,2025-12-01,0,referrals,High Point
+Referral - Prevention & Wellness,2026-01-01,0,referrals,High Point
+Referral - Prevention & Wellness,2026-02-01,0,referrals,High Point
+Referral - Prevention & Wellness,2026-03-01,0,referrals,High Point
+Referral - Prevention & Wellness,2026-04-01,0,referrals,High Point
+Referral - Prevention & Wellness,2026-05-01,0,referrals,High Point
+Referral - Prevention & Wellness,2026-06-01,0,referrals,High Point
+Referral - TOTAL ALL,2025-07-01,52,referrals,High Point
+Referral - TOTAL ALL,2025-08-01,32,referrals,High Point
+Referral - TOTAL ALL,2025-09-01,17,referrals,High Point
+Referral - TOTAL ALL,2025-10-01,32,referrals,High Point
+Referral - TOTAL ALL,2025-11-01,26,referrals,High Point
+Referral - TOTAL ALL,2025-12-01,88,referrals,High Point
+Referral - TOTAL ALL,2026-01-01,15,referrals,High Point
+Referral - TOTAL ALL,2026-02-01,26,referrals,High Point
+Referral - TOTAL ALL,2026-03-01,13,referrals,High Point
+Referral - TOTAL ALL,2026-04-01,2,referrals,High Point
+Referral - TOTAL ALL,2026-05-01,4,referrals,High Point
+Referral - TOTAL ALL,2026-06-01,6,referrals,High Point
+Service coordination,2025-07-01,80,service_coordination,High Point
+Service coordination,2025-08-01,100,service_coordination,High Point
+Service coordination,2025-09-01,75,service_coordination,High Point
+Service coordination,2025-10-01,67,service_coordination,High Point
+Service coordination,2025-11-01,24,service_coordination,High Point
+Service coordination,2025-12-01,109,service_coordination,High Point
+Service coordination,2026-01-01,38,service_coordination,High Point
+Service coordination,2026-02-01,42,service_coordination,High Point
+Service coordination,2026-03-01,30,service_coordination,High Point
+Service coordination,2026-04-01,34,service_coordination,High Point
+Service coordination,2026-05-01,30,service_coordination,High Point
+Service coordination,2026-06-01,22,service_coordination,High Point
+HIV education / Tx Adherence Counseling,2025-07-01,26,services,High Point
+HIV education / Tx Adherence Counseling,2025-08-01,21,services,High Point
+HIV education / Tx Adherence Counseling,2025-09-01,11,services,High Point
+HIV education / Tx Adherence Counseling,2025-10-01,15,services,High Point
+HIV education / Tx Adherence Counseling,2025-11-01,11,services,High Point
+HIV education / Tx Adherence Counseling,2025-12-01,43,services,High Point
+HIV education / Tx Adherence Counseling,2026-01-01,18,services,High Point
+HIV education / Tx Adherence Counseling,2026-02-01,18,services,High Point
+HIV education / Tx Adherence Counseling,2026-03-01,8,services,High Point
+HIV education / Tx Adherence Counseling,2026-04-01,11,services,High Point
+HIV education / Tx Adherence Counseling,2026-05-01,30,services,High Point
+HIV education / Tx Adherence Counseling,2026-06-01,6,services,High Point
+Contact with family,2025-07-01,0,services,High Point
+Contact with family,2025-08-01,3,services,High Point
+Contact with family,2025-09-01,0,services,High Point
+Contact with family,2025-10-01,1,services,High Point
+Contact with family,2025-11-01,0,services,High Point
+Contact with family,2025-12-01,4,services,High Point
+Contact with family,2026-01-01,0,services,High Point
+Contact with family,2026-02-01,1,services,High Point
+Contact with family,2026-03-01,0,services,High Point
+Contact with family,2026-04-01,0,services,High Point
+Contact with family,2026-05-01,1,services,High Point
+Contact with family,2026-06-01,1,services,High Point
+Bus passes (this # from Activity Logs),2025-07-01,60,services,High Point
+Bus passes (this # from Activity Logs),2025-08-01,39,services,High Point
+Bus passes (this # from Activity Logs),2025-09-01,76,services,High Point
+Bus passes (this # from Activity Logs),2025-10-01,54,services,High Point
+Bus passes (this # from Activity Logs),2025-11-01,29,services,High Point
+Bus passes (this # from Activity Logs),2025-12-01,122,services,High Point
+Bus passes (this # from Activity Logs),2026-01-01,55,services,High Point
+Bus passes (this # from Activity Logs),2026-02-01,80,services,High Point
+Bus passes (this # from Activity Logs),2026-03-01,64,services,High Point
+Bus passes (this # from Activity Logs),2026-04-01,36,services,High Point
+Bus passes (this # from Activity Logs),2026-05-01,56,services,High Point
+Bus passes (this # from Activity Logs),2026-06-01,20,services,High Point
+Toiletry Bags,2025-07-01,8,services,High Point
+Toiletry Bags,2025-08-01,2,services,High Point
+Toiletry Bags,2025-09-01,5,services,High Point
+Toiletry Bags,2025-10-01,11,services,High Point
+Toiletry Bags,2025-11-01,3,services,High Point
+Toiletry Bags,2025-12-01,8,services,High Point
+Toiletry Bags,2026-01-01,5,services,High Point
+Toiletry Bags,2026-02-01,4,services,High Point
+Toiletry Bags,2026-03-01,2,services,High Point
+Toiletry Bags,2026-04-01,0,services,High Point
+Toiletry Bags,2026-05-01,1,services,High Point
+Toiletry Bags,2026-06-01,1,services,High Point
+Grocery bags (this # from Activity Logs),2025-07-01,29,services,High Point
+Grocery bags (this # from Activity Logs),2025-08-01,19,services,High Point
+Grocery bags (this # from Activity Logs),2025-09-01,9,services,High Point
+Grocery bags (this # from Activity Logs),2025-10-01,31,services,High Point
+Grocery bags (this # from Activity Logs),2025-11-01,7,services,High Point
+Grocery bags (this # from Activity Logs),2025-12-01,28,services,High Point
+Grocery bags (this # from Activity Logs),2026-01-01,22,services,High Point
+Grocery bags (this # from Activity Logs),2026-02-01,33,services,High Point
+Grocery bags (this # from Activity Logs),2026-03-01,12,services,High Point
+Grocery bags (this # from Activity Logs),2026-04-01,25,services,High Point
+Grocery bags (this # from Activity Logs),2026-05-01,16,services,High Point
+Grocery bags (this # from Activity Logs),2026-06-01,18,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2025-07-01,22,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2025-08-01,12,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2025-09-01,36,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2025-10-01,18,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2025-11-01,2,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2025-12-01,36,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2026-01-01,18,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2026-02-01,3,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2026-03-01,15,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2026-04-01,24,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2026-05-01,16,services,High Point
+Ensure & Glucerna (this # from Activity Logs),2026-06-01,24,services,High Point
+Total units service,2025-07-01,216,services,High Point
+Total units service,2025-08-01,124,services,High Point
+Total units service,2025-09-01,177,services,High Point
+Total units service,2025-10-01,92,services,High Point
+Total units service,2025-11-01,61,services,High Point
+Total units service,2025-12-01,160,services,High Point
+Total units service,2026-01-01,86,services,High Point
+Total units service,2026-02-01,12,services,High Point
+Total units service,2026-03-01,53,services,High Point
+Total units service,2026-04-01,79,services,High Point
+Total units service,2026-05-01,69,services,High Point
+Total units service,2026-06-01,56,services,High Point
+$ RW,2025-07-01,0,financial_assistance,High Point
+$ RW,2025-08-01,0,financial_assistance,High Point
+$ RW,2025-09-01,1095.46,financial_assistance,High Point
+$ RW,2025-10-01,1924.56,financial_assistance,High Point
+$ RW,2025-11-01,650,financial_assistance,High Point
+$ RW,2025-12-01,2303.1,financial_assistance,High Point
+$ RW,2026-01-01,852.42,financial_assistance,High Point
+$ RW,2026-02-01,2303.63,financial_assistance,High Point
+$ RW,2026-03-01,105.66999999999999,financial_assistance,High Point
+$ RW,2026-04-01,3069.13,financial_assistance,High Point
+$ RW,2026-05-01,1109.31,financial_assistance,High Point
+$ RW,2026-06-01,231.22,financial_assistance,High Point
+MNT,2025-07-01,854.4599999999999,financial_assistance,High Point
+MNT,2025-08-01,495.76,financial_assistance,High Point
+MNT,2025-09-01,1382.28,financial_assistance,High Point
+MNT,2025-10-01,638.64,financial_assistance,High Point
+MNT,2025-11-01,84.96000000000001,financial_assistance,High Point
+MNT,2025-12-01,1264.59,financial_assistance,High Point
+MNT,2026-01-01,612.7900000000001,financial_assistance,High Point
+MNT,2026-02-01,127.44000000000001,financial_assistance,High Point
+MNT,2026-03-01,528.15,financial_assistance,High Point
+MNT,2026-04-01,851.52,financial_assistance,High Point
+MNT,2026-05-01,601.64,financial_assistance,High Point
+MNT,2026-06-01,779.58,financial_assistance,High Point
+STRMU $,2025-07-01,0,financial_assistance,High Point
+STRMU $,2025-08-01,2985,financial_assistance,High Point
+STRMU $,2025-09-01,0,financial_assistance,High Point
+STRMU $,2025-10-01,2981.12,financial_assistance,High Point
+STRMU $,2025-11-01,0,financial_assistance,High Point
+STRMU $,2025-12-01,0,financial_assistance,High Point
+STRMU $,2026-01-01,3285,financial_assistance,High Point
+STRMU $,2026-02-01,0,financial_assistance,High Point
+STRMU $,2026-03-01,0,financial_assistance,High Point
+STRMU $,2026-04-01,0,financial_assistance,High Point
+STRMU $,2026-05-01,0,financial_assistance,High Point
+STRMU $,2026-06-01,4225,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-07-01,1405.1799999999998,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-08-01,3558.24,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-09-01,39.190000000000005,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-10-01,600.2,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-11-01,2665.9,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2025-12-01,3700.7,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-01-01,401.4,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-02-01,127.44000000000001,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-03-01,2748.4900000000002,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-04-01,0,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-05-01,0,financial_assistance,High Point
+"$ other THP (Broadway cares, ST Pius X, etc)",2026-06-01,488.5,financial_assistance,High Point
+TOTAL $,2025-07-01,2259.64,financial_assistance,High Point
+TOTAL $,2025-08-01,7039,financial_assistance,High Point
+TOTAL $,2025-09-01,2516.9300000000003,financial_assistance,High Point
+TOTAL $,2025-10-01,6144.52,financial_assistance,High Point
+TOTAL $,2025-11-01,3400.86,financial_assistance,High Point
+TOTAL $,2025-12-01,7268.39,financial_assistance,High Point
+TOTAL $,2026-01-01,5151.610000000001,financial_assistance,High Point
+TOTAL $,2026-02-01,2558.51,financial_assistance,High Point
+TOTAL $,2026-03-01,3382.3100000000004,financial_assistance,High Point
+TOTAL $,2026-04-01,3920.65,financial_assistance,High Point
+TOTAL $,2026-05-01,1710.95,financial_assistance,High Point
+TOTAL $,2026-06-01,5724.3,financial_assistance,High Point
