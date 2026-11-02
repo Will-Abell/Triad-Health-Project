@@ -1,0 +1,508 @@
+---
+title: "Initial report"
+format: html
+editor: visual
+---
+
+## Introduction
+
+This is an initial report to gauge an understanding of the visualizations and the direction of the project for the coming weeks. This is a preliminary report, so these are initial visualizations to map out the data for the project.
+
+## 
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(janitor)
+gso <- read_csv("/Users/willabell/Triad-Health-Project/Data Cleaned/quarto_cleaning/clean_03_client_services_greensboro_files/03_gso_client_services_clean.csv")
+
+# Run the cleaning file's R code (without knitr::purl, which breaks inside a render)
+clean_file <- "/Users/willabell/Triad-Health-Project/Data Cleaned/quarto_cleaning/clean_06_dashboard.qmd"
+x <- readLines(clean_file)
+fence <- grepl("^```", x)
+eval(parse(text = x[cumsum(fence) %% 2 == 1 & !fence]), envir = globalenv())
+
+# Every chart's x-axis covers at least the full fiscal year (Jul–Jun)
+fy_limits <- function(x) c(min(x[1], as.Date("2025-06-16"), na.rm = TRUE),
+                           max(x[2], as.Date("2026-06-16"), na.rm = TRUE))
+scale_x_date <- function(..., limits = fy_limits) ggplot2::scale_x_date(..., limits = limits)
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+# ---- Pick the table ----
+prev <- all_gso_prev   # or all_hp_prev
+
+# ---- Short, ordered outcome labels for panel titles ----
+prev <- prev |>
+  mutate(outcome = case_when(
+    str_detect(outcome_being_tracked, regex("persons tested", ignore_case = TRUE)) ~ "Total persons tested",
+    str_detect(outcome_being_tracked, regex("hiv",            ignore_case = TRUE)) ~ "HIV tests",
+    str_detect(outcome_being_tracked, regex("syphilis",       ignore_case = TRUE)) ~ "Syphilis tests",
+    str_detect(outcome_being_tracked, regex("gonorrhea",      ignore_case = TRUE)) ~ "Gonorrhea tests",
+    str_detect(outcome_being_tracked, regex("chlamydia",      ignore_case = TRUE)) ~ "Chlamydia tests",
+    str_detect(outcome_being_tracked, regex("condoms given",  ignore_case = TRUE)) ~ "Condoms given",
+    str_detect(outcome_being_tracked, regex("outreach events",ignore_case = TRUE)) ~ "Outreach events",
+    str_detect(outcome_being_tracked, regex("condom stations",ignore_case = TRUE)) ~ "Condom stations"
+  ),
+  outcome = factor(outcome, levels = c("Total persons tested", "HIV tests", "Syphilis tests",
+                                       "Gonorrhea tests", "Chlamydia tests", "Condoms given",
+                                       "Outreach events", "Condom stations")))
+#Year-to-date sums as a table
+prev |>
+  filter(report_month == max(report_month),
+         !is.na(ytd_positives)) |>
+  transmute(outcome,
+            ytd_total     = ytd,
+            ytd_positives,
+            positivity    = scales::percent(ytd_positives / ytd, accuracy = 0.1)) |>
+  arrange(outcome)
+```
+
+For the yearly tests for the organization, there ranges between a positive test rate of 0.1% and 7.2%. While HIV has nearly the same amount of tests as the other Sexually Transmitted infections, it has a significantly lower positive rate for the tests. This could be a result of many factors, including general prevalence in the community due to better access to Prep along with interventions that prevent high risk events, such as needle drives and community prevention.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# Tests vs positives by month, with positivity rate labelled above each bar
+# Tests (bars, left axis) and positivity rate (line, right axis) by month
+pos_month <- prev |>
+  filter(!is.na(month_positives)) |>
+  mutate(rate = if_else(month > 0, month_positives / month, NA_real_))
+
+# scale factor so the rate line sits in the lower half, below the bar tops
+k <- max(pos_month$month, na.rm = TRUE) / max(pos_month$rate, na.rm = TRUE) * 0.55
+
+pos_month |>
+  ggplot(aes(report_month)) +
+  geom_col(aes(y = month), fill = "grey85", width = 22) +
+  geom_text(aes(y = month, label = month), vjust = -0.4, size = 2.5, colour = "grey40") +
+  geom_line(aes(y = rate * k), colour = "#C4343B", linewidth = 1) +
+  geom_point(aes(y = rate * k), colour = "#C4343B", size = 2.2) +
+  geom_text(data = \(d) filter(d, month_positives > 0),
+            aes(y = rate * k,
+                label = paste0(scales::percent(rate, accuracy = 0.1), "\n(", month_positives, ")")),
+            vjust = -0.35, size = 2.6, lineheight = 0.85, colour = "#6B1453", fontface = "bold") +
+  facet_wrap(~ outcome, ncol = 2) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(name = "Tests per month (grey bars)",
+                     expand = expansion(mult = c(0, 0.15)),
+                     sec.axis = sec_axis(~ . / k, name = "Positivity rate (red line)",
+                                         labels = scales::percent)) +
+  coord_cartesian(clip = "off") +
+  labs(title = "Prevention & Outreach: tests and positivity rate by month",
+       subtitle = "Grey bars = tests run (count on top). Red line = % of tests positive; label = rate (number positive).",
+       x = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.spacing = unit(1.2, "lines"),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        strip.text = element_text(face = "bold", size = 11),
+        plot.title = element_text(face = "bold"),
+        axis.title.y.right = element_text(colour = "#C4343B"),
+        axis.text.y.right  = element_text(colour = "#C4343B"))
+```
+
+Looking at the total tests by month, there seems to be significantly less tests across all four diseases within November, December and January. With the relatively low sample size(about 100 tests per month), the frequency of positives tend to range a decent amount within a specific threshold. For many of the diseases, this oscillates close to 0, while for chlamydia it varies closer to 10. This indicates a higher prevalence of Chlamydia within the population being tested compared to other infections(with one between 5 and 10%), with most other infections having one close to 1%.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(readxl)
+
+goal_file <- "/Users/willabell/Triad-Health-Project/Data Cleaned/Demographic data/Agency Goal 1 - Target Population.xlsx"
+
+# ---- Agency Goal 1: program totals by target population (builds goal, fy25) ----
+programs <- c("Testing", "Health Education", "Case Management", "Higher Ground",
+              "Psychosocial Support", "Treatment & Wellness")
+
+read_goal <- function(sheet, fy_label, fy_start) {
+  months <- seq(as.Date(fy_start), by = "month", length.out = 12)
+  raw <- read_excel(goal_file, sheet = sheet, col_names = FALSE, col_types = "text",
+                    .name_repair = "unique_quiet")[, 1:13]
+  names(raw) <- c("label", as.character(months))
+  raw |>
+    filter(!is.na(label), label != "Agency Goal 1 - Target Population Data") |>
+    mutate(program = if_else(label %in% programs, label, NA_character_)) |>
+    fill(program) |>
+    filter(!label %in% programs) |>
+    mutate(collected  = !str_detect(label, "-"),
+           population = label |> str_remove("-.*") |> str_remove(" Population") |> str_squish()) |>
+    pivot_longer(all_of(as.character(months)), names_to = "report_month", values_to = "count") |>
+    mutate(fy = fy_label, report_month = as.Date(report_month),
+           count = if_else(collected, parse_number(count), NA_real_)) |>
+    select(fy, program, population, report_month, count)
+}
+
+goal <- bind_rows(read_goal("FY 25-26", "FY25-26", "2025-07-01"),
+                  read_goal("FY 26-27", "FY26-27", "2026-07-01")) |>
+  group_by(fy, program, population) |>
+  arrange(report_month, .by_group = TRUE) |>
+  mutate(ytd = if_else(is.na(count), NA_real_, cumsum(replace_na(count, 0)))) |>
+  ungroup() |>
+  mutate(program = factor(program, levels = programs))
+
+fy25 <- goal |>
+  filter(fy == "FY25-26") |>
+  group_by(program, population) |>
+  filter(any(count > 0, na.rm = TRUE)) |>
+  ungroup() |>
+  arrange(program, population) |>
+  mutate(outcome = fct_inorder(paste0(program, ": ", population)))
+
+# ---- Testing demographics: age by target population (builds demo, demo_age) ----
+pops_full <- c("Black Women", "Latino Population", "MSM Population")
+fy_months <- seq(as.Date("2025-07-01"), by = "month", length.out = 12)
+
+demo_raw <- read_excel(goal_file, sheet = "FY 25-26 Testing", col_names = FALSE,
+                       col_types = "text", .name_repair = "unique_quiet")[, 1:13]
+names(demo_raw) <- c("label", as.character(fy_months))
+
+demo <- demo_raw |>
+  filter(!is.na(label), !label %in% c("Agency Goal 1 - Target Population Data", "Testing")) |>
+  mutate(population = if_else(label %in% pops_full, label, NA_character_)) |>
+  fill(population) |>
+  filter(!label %in% pops_full) |>
+  mutate(population = str_remove(population, " Population"),
+         dimension  = case_when(label %in% c("Male", "Female", "Other") ~ "Sex",
+                                label == "MSM" ~ "MSM subset",
+                                TRUE ~ "Age")) |>
+  pivot_longer(all_of(as.character(fy_months)), names_to = "report_month", values_to = "count") |>
+  mutate(report_month = as.Date(report_month), count = parse_number(count)) |>
+  filter(report_month <= as.Date("2026-03-01"))
+
+demo_age <- demo |>
+  filter(dimension == "Age") |>
+  mutate(age = factor(case_when(label %in% c("15", "16-17") ~ "Under 18",
+                                label %in% c("35-44", "45-54", "55-64", "65+") ~ "35+",
+                                TRUE ~ label),
+                      levels = c("Under 18", "18-24", "25-34", "35+")))
+```
+
+Looking at the total tests by month, there seems to be significantly less tests across all four diseases within November, December and January. With the relatively low sample size(about 100 tests per month), the frequency of positives tend to range a decent amount within a specific threshold. For many of the diseases, this oscillates close to 0, while for chlamydia it varies closer to 10. This indicates a higher prevalence of Chlamydia within the population being tested compared to other infections(with one between 5 and 10%), with most other infections having one close to 1%.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#Year-to-date testing by population
+fy25 |>
+  filter(program == "Testing") |>
+  ggplot(aes(report_month, ytd)) +
+  geom_line(colour = "#6B1453", linewidth = 0.8) +
+  geom_point(colour = "#C4343B") +
+  geom_text(aes(label = ytd), vjust = -0.8, size = 2.5) +
+  facet_wrap(~ population, ncol = 2) +
+  coord_cartesian(clip = "off") +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Testing: year-to-date totals by target population", x = NULL, y = "YTD total") +
+  theme_minimal(base_size = 11)
+```
+
+Looking at the total testing per month by target population, there is a generally linear trend, with each group getting roughly the same amount of tests per month proportionally. None of the populations have a major spike in tests for one month, with winter often decreasing the tests and the months considered warmer increasing their frequency. In terms of populations, Black women tend to receive the most tests by a large margin, with MSM and Latino individuals receiving about the same number of tests.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#Age composition over time
+age_month <- demo_age |>
+  summarise(count = sum(count), .by = c(population, age, report_month))
+
+age_month |>
+  ggplot(aes(report_month, count, fill = age)) +
+  geom_col(position = "fill", width = 20) +
+  geom_text(data = summarise(age_month, n = sum(count), .by = c(population, report_month)),
+            aes(report_month, 1, label = paste0("n=", n)), inherit.aes = FALSE,
+            vjust = -0.5, size = 2.4, colour = "grey30") +
+  facet_wrap(~ population, ncol = 2) +
+  scale_fill_manual(values = c("Under 18" = "#F2C744", "18-24" = "#C4343B",
+                               "25-34" = "#6B1453", "35+" = "grey60")) +
+  scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.08))) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  coord_cartesian(clip = "off") +
+  labs(title = "Testing: age composition by month, Jul 2025 - Mar 2026",
+       subtitle = "n = tests that month. Small months (e.g. Latino, MSM) swing more, so read shares with care.",
+       x = NULL, y = "Share of tests", fill = "Age") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top")
+```
+
+Investigating then share of tests by month faceted by demographic groups, It is clear the most prevalent group is 18-24 year olds, followed by 25-34 year olds, with the least amount per month tending to be individuals who are under 18 year olds. The primary outlier is November for MSM individuals, in which a significantly higher proportion of the population that was tested were under 18.
+
+## High Point vs Greensboro data
+
+This is a first look at THP's client services data for the 2025–26 fiscal year (July 2025 to June 2026). The data has six groups of monthly counts:
+
+-   **Caseload** (how many clients are on the caseload each month)
+-   **Contacts** (phone calls, office visits, home visits, other contacts)
+-   **Referrals** (medical, housing, transportation, etc.)
+-   **Services** (HIV education, bus passes, grocery bags, etc.)
+-   **Financial assistance** (\$ by funding source)
+
+Each row in the data is one metric in one month in one zone. All numbers are monthly counts or dollar amounts reported by THP.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(tidyverse)
+library(scales)
+library(here)
+
+# Put the two CSV files in the same folder as this .qmd file
+gso <- read_csv(here("Data Cleaned", "quarto_cleaning",
+                     "clean_03_client_services_greensboro_files",
+                     "03_gso_client_services_clean.csv"))
+hp  <- read_csv(here("Data Cleaned", "quarto_cleaning",
+                     "clean_04_client_services_high_point",
+                     "04_hp_client_services_clean.csv"))
+# Stack the two zones into one table, then make the metric names match.
+# Example: "Gboro Caseload" and "HP Caseload" both become "Caseload".
+thp <- bind_rows(gso, hp) |>
+  mutate(
+    metric = str_remove(metric, "^(Gboro|HP) "),
+    metric = str_remove(metric, " \\(HG included\\)"),
+    zone   = factor(zone, levels = c("Greensboro", "High Point"))
+  )
+
+zone_colors <- c("Greensboro" = "#C4343B", "High Point" = "#6B1453")
+theme_set(theme_minimal(base_size = 12))
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+contact_types  <- c("Phone calls", "Office visits", "Home visits", "Other contacts")
+service_types  <- c("HIV education / Tx Adherence Counseling", "Contact with family",
+                    "Bus passes (this # from Activity Logs)", "Toiletry Bags",
+                    "Grocery bags (this # from Activity Logs)",
+                    "Ensure & Glucerna (this # from Activity Logs)")
+dollar_types   <- c("$ RW", "MNT", "STRMU $", "$ other THP (Broadway cares, ST Pius X, etc)")
+referral_types <- unique(thp$metric[str_detect(thp$metric, "^Referral") &
+                                      thp$metric != "Referral - TOTAL ALL"])
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(tidyverse)
+
+cleaned_1<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_1_caseload.csv")
+cleaned_2<-read.csv("~/Triad-Health-Project/Data Cleaned/05_client_services_hp_and_gso/cleaned_hp_gso_2_contacts.csv")
+date_cleaned_1 <- cleaned_1 |>
+  mutate(date = ymd(date))
+
+date_cleaned_2 <- cleaned_2 |>
+  mutate(date = ymd(date))
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+category_columns <- c("value_gboro_rwss_caseload", "value_gboro_mcm_caseload")
+
+date_cleaned_1 |>
+  pivot_longer(
+    cols = all_of(category_columns),
+    names_to = "caseload",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), caseload) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, fill = caseload)) +
+  geom_col(width = 20) +
+  scale_fill_manual(
+    values = c(
+      "value_gboro_rwss_caseload" = "#6B1453",
+      "value_gboro_mcm_caseload" = "#C4343B"
+    ),
+    labels = c(
+    "value_gboro_rwss_caseload" = "RWSS Greensboro Caseload",
+    "value_gboro_mcm_caseload" = "MCM Greensboro Caseload"
+    )
+  ) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Greensboro Caseload by Month",
+    x = NULL,
+    y = "Case Count",
+    fill = "Case Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+This chart demonstrates the breakdown of MCM and RWSS cases in Greensboro between July 2025 and June 2026. From this chart, we can see that total cases stay relatively consistent across this time period, with the peak occuring in May 2026 at almost 250 cases. The lowest number of cases occured in September 2026. We can also see that consistently, MCM cases make up the majority of overall cases in Greensboro, often falling between 100-150 cases per month. In contrast, RWSS usually makes up 50-75 cases per month.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+category_columns <- c("value_hp_rwss_caseload", "value_hp_mcm_caseload")
+date_cleaned_1 |>
+  pivot_longer(
+    cols = all_of(category_columns),
+    names_to = "caseload",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), caseload) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, fill = caseload)) +
+  geom_col(width = 20) +
+  scale_fill_manual(
+    values = c(
+      "value_hp_rwss_caseload" = "#6B1453",
+      "value_hp_mcm_caseload" = "#C4343B"
+    ),
+    labels = c(
+    "value_hp_rwss_caseload" = "RWSS High Point Caseload",
+    "value_hp_mcm_caseload" = "MCM High Point Caseload"
+    )
+  ) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "High Point Caseload by Month",
+    x = NULL,
+    y = "Case Count",
+    fill = "Case Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+The above graph shows the caseloads in High Point of MCM and RWSS. Total cases are much lower for High Point than in Greensboro, with most months falling below 90 cases. The split between MCM and RWSS is also more even in High Point than it was for Greensboro, with RWSS contributing 30-45 cases per month and MCM contributing roughly 30-45 as well. Notably, June 2026 shows by far the highest total caseload, with over 105 cases. March 2026 marks the lowest total caseload during this time frame.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+higher_ground_clean<-read.csv("~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv")
+
+date_higher_ground <- higher_ground_clean |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(tidyverse)
+library(lubridate)
+
+# Replace these with the columns you want to plot
+columns_to_plot <- c(
+  "value_african_american_members",
+  "value_white_members", 
+  "value_latinx_members",
+  "value_other_race_ethnicity_members"
+)
+
+date_higher_ground|>
+  pivot_longer(
+    cols = all_of(columns_to_plot),
+    names_to = "ethnicities",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), ethnicities) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, colour = ethnicities)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+    scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Higher Ground Ethnicities by Month",
+    x = NULL,
+    y = "Total Count",
+    colour = "Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  scale_colour_manual(
+    values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E"),
+    labels = c(
+      "value_african_american_members" = "African American Members",
+      "value_white_members" = "White Members", 
+      "value_latinx_members" = "LatinX Members",
+      "value_other_race_ethnicity_members" = "Other ethnicity members"
+    ))+
+        theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to "other" ethnicity.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(tidyverse)
+library(lubridate)
+
+# Replace these with the columns you want to plot
+columns_to_plot <- c(
+  "value_office_visits",
+  "value_phone_calls", 
+  "value_home_visits", 
+  "value_other_contacts"
+)
+
+date_cleaned_2|>
+  pivot_longer(
+    cols = all_of(columns_to_plot),
+    names_to = "contacts",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), contacts) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, colour = contacts)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+    scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Aggregate Visits and Contacts (High Point and Greensboro)",
+    x = NULL,
+    y = "Total Count",
+    colour = "Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  scale_colour_manual(
+    values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E"),
+    labels = c(
+      "value_office_visits" = "Office Visits",
+  "value_phone_calls" = "Phone Calls", 
+  "value_home_visits" = "Home Visits",
+  "value_total_contacts" = "Contacts", 
+  "value_other_contacts" = "Other Contacts"
+    ))+
+        theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+
+The above plot shows total counts of visits and contacts.The most frequently coded form of contact was "other", followed by phone calls which often fell between 150-300 calls per month. Office visits and home visits were the smallest of the contact categories, with Office visits often falling in the 100-200 visits per month range, and Home visits usually falling below 100 per month. Phone calls peaked in January and Febuary of 2026, as did Other contacts. In general, contact and visits have remained relatively constant, with the most noticeably spikes occuring in the winter of 2026 for Phone calls and Other contact.
