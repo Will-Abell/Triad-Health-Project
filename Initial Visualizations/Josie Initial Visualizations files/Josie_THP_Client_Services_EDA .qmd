@@ -5,19 +5,25 @@ format:
   html:
     code-fold: true
     embed-resources: true
+editor: 
+  markdown: 
+    wrap: sentence
 ---
 
 ## EDA Report
 
-This is a first look at THP's client services data for the 2025–26 fiscal year (July 2025 to June 2026). The two files (3 and 4) have data for Greensboro and High Point. Each file has the same six groups of monthly counts:
+This is a first look at THP's client services data for the 2025–26 fiscal year (July 2025 to June 2026).
+The two files (3 and 4) have data for Greensboro and High Point.
+Each file has the same six groups of monthly counts:
 
-- **Caseload** (how many clients are on the caseload each month)
-- **Contacts** (phone calls, office visits, home visits, other contacts)
-- **Referrals** (medical, housing, transportation, etc.)
-- **Services** (HIV education, bus passes, grocery bags, etc.)
-- **Financial assistance** ($ by funding source)
+-   **Caseload** (how many clients are on the caseload each month)
+-   **Contacts** (phone calls, office visits, home visits, other contacts)
+-   **Referrals** (medical, housing, transportation, etc.)
+-   **Services** (HIV education, bus passes, grocery bags, etc.)
+-   **Financial assistance** (\$ by funding source)
 
-Each row in the data is one metric in one month in one zone. All numbers are monthly counts or dollar amounts reported by THP. 
+Each row in the data is one metric in one month in one zone.
+All numbers are monthly counts or dollar amounts reported by THP.
 
 ```{r}
 #| label: setup
@@ -75,7 +81,11 @@ thp |>
   filter(value == 0) |>
   count(zone, category, name = "zero_values")
 ```
-There are no missing values, and every metric has all 12 months in both zones. There are some zeros, mostly in High Point's referral and financial rows. A zero can be a true zero or a month that was not reported. Confirm with THP.
+
+There are no missing values, and every metric has all 12 months in both zones.
+There are some zeros, mostly in High Point's referral and financial rows.
+A zero can be a true zero or a month that was not reported.
+Confirm with THP.
 
 ## 2. The 2025–26 Fiscal Year
 
@@ -90,7 +100,9 @@ thp |>
   knitr::kable(digits = 0, format.args = list(big.mark = ","))
 ```
 
-Greensboro reported more activity than High Point: 8,633 contacts (High Point: 1,847), 2,122 referrals (313), 2,361 service coordination (651), and \$214,619 in financial assistance (\$51,078). Greensboro also has a larger caseload (about 230 clients a month, compared with about 82 in High Point). We have to compare the totals while considering caseload.
+Greensboro reported more activity than High Point: 8,633 contacts (High Point: 1,847), 2,122 referrals (313), 2,361 service coordination (651), and \$214,619 in financial assistance (\$51,078).
+Greensboro also has a larger caseload (about 230 clients a month, compared with about 82 in High Point).
+We have to compare the totals while considering caseload.
 
 ## 3. Caseload over time
 
@@ -110,7 +122,12 @@ thp |>
        y = "Clients on caseload", color = NULL)
 ```
 
-Greensboro's caseload ranged from 206 (September) to 248 (May). High Point's ranged from 75 (March) to 113 (June). In June, Greensboro dropped by 32 clients (248 to 216) while High Point rose by 36 (77 to 113). Across the two zones, the caseload didn't really changed (325 in May, 329 in June). This might show clients moving between zones or a change in how clients are assigned (confirm with THP). Each month's caseload is a count of clients at that time. 
+Greensboro's caseload ranged from 206 (September) to 248 (May).
+High Point's ranged from 75 (March) to 113 (June).
+In June, Greensboro dropped by 32 clients (248 to 216) while High Point rose by 36 (77 to 113).
+Across the two zones, the caseload didn't really changed (325 in May, 329 in June).
+This might show clients moving between zones or a change in how clients are assigned (confirm with THP).
+Each month's caseload is a count of clients at that time.
 
 ## 4. Contacts over time
 
@@ -131,7 +148,10 @@ thp |>
        x = NULL, y = "Contacts")
 ```
 
-Greensboro's contacts were lowest in December (224) and highest in February (1,134). High Point went the opposite direction in December with a peak at 463, and then fell to 23 by June. Greensboro's May total (338) is low mainly because "Other contacts" is 0 that month (see the next graph). These are counts of contacts, not counts of clients, so one client can be counted many times.
+Greensboro's contacts were lowest in December (224) and highest in February (1,134).
+High Point went the opposite direction in December with a peak at 463, and then fell to 23 by June.
+Greensboro's May total (338) is low mainly because "Other contacts" is 0 that month (see the next graph).
+These are counts of contacts, not counts of clients, so one client can be counted many times.
 
 ```{r}
 #| label: contact-types
@@ -149,7 +169,10 @@ thp |>
   labs(title = "Contacts by type", x = NULL, y = "Contacts", fill = NULL)
 ```
 
-"Other contacts" is the largest type in both zones: 59% of Greensboro's contacts (5,056 of 8,633) and 41% of High Point's (750 of 1,847). Greensboro reports 0 "Other contacts" in May while phone calls, office visits, and home visits look normal, so this might be a month that was not reported or missing. High Point's December shows an increases in every contact type. (Ask THP what counts as an "Other contact.")
+"Other contacts" is the largest type in both zones: 59% of Greensboro's contacts (5,056 of 8,633) and 41% of High Point's (750 of 1,847).
+Greensboro reports 0 "Other contacts" in May while phone calls, office visits, and home visits look normal, so this might be a month that was not reported or missing.
+High Point's December shows an increases in every contact type.
+(Ask THP what counts as an "Other contact.")
 
 ```{r}
 #| label: contacts-per-client
@@ -175,7 +198,10 @@ ggplot(contacts_per_client, aes(x = month, y = contacts_per_client, color = zone
        y = "Contacts ÷ clients on caseload", color = NULL)
 ```
 
-Dividing by caseload allows us to compare the two zones a little more evenly. Over the year, Greensboro averaged about 3.1 contacts per caseload client each month (range: 0.95 in December to 4.71 in February). High Point averaged about 1.9, but it fell from 2.9 in July to 0.2 in June. The denominator is that month's caseload in the same zone. 
+Dividing by caseload allows us to compare the two zones a little more evenly.
+Over the year, Greensboro averaged about 3.1 contacts per caseload client each month (range: 0.95 in December to 4.71 in February).
+High Point averaged about 1.9, but it fell from 2.9 in July to 0.2 in June.
+The denominator is that month's caseload in the same zone.
 
 ## 5. Referrals over time
 
@@ -196,7 +222,8 @@ thp |>
        x = NULL, y = "Referrals")
 ```
 
-Greensboro made 2,122 referrals over the year, with a low of 75 in September and a high of 265 in February. High Point made 313, with a high of 88 in December and a low of 2 in April. 
+Greensboro made 2,122 referrals over the year, with a low of 75 in September and a high of 265 in February.
+High Point made 313, with a high of 88 in December and a low of 2 in April.
 
 ```{r}
 #| label: referral-types
@@ -217,7 +244,13 @@ ggplot(referral_totals, aes(x = total, y = reorder(referral_type, total), fill =
   labs(title = "Referrals by type, full year", x = "Referrals", y = NULL)
 ```
 
-In both zones, "Other" is the largest referral type (Greensboro: 511, High Point: 102). (Ask THP what is in that category). Greensboro's next largest are Housing (428) and Transportation (420). High Point's are Transportation (90) and Housing (41). These three types make up 64% of Greensboro's referrals and 74% of High Point's. Several High Point types are zero in most months. For example, Prevention & Wellness has 0 referrals all year.
+In both zones, "Other" is the largest referral type (Greensboro: 511, High Point: 102).
+(Ask THP what is in that category).
+Greensboro's next largest are Housing (428) and Transportation (420).
+High Point's are Transportation (90) and Housing (41).
+These three types make up 64% of Greensboro's referrals and 74% of High Point's.
+Several High Point types are zero in most months.
+For example, Prevention & Wellness has 0 referrals all year.
 
 ## 6. Services and service coordination over time
 
@@ -239,7 +272,9 @@ thp |>
        subtitle = "Vertical scales differ across panels; compare trends within each panel",
        x = NULL, y = "Reported count", color = NULL)
 ```
-In Greensboro, bus passes jumped from February to May (117 to 221 a month) after a low of 5 in December, while in High Point bus passes peaked in December (122). Greensboro's HIV education and adherence counseling is the largest service (1,442 for the year), and it was highest in July (177) and lowest in December (68).
+
+In Greensboro, bus passes jumped from February to May (117 to 221 a month) after a low of 5 in December, while in High Point bus passes peaked in December (122).
+Greensboro's HIV education and adherence counseling is the largest service (1,442 for the year), and it was highest in July (177) and lowest in December (68).
 
 ```{r}
 #| label: service-coordination
@@ -256,7 +291,8 @@ thp |>
   labs(title = "Service coordination by month", x = NULL, y = "Reported count", color = NULL)
 ```
 
-Greensboro's service coordination fell from 337 in July to 31 in December and then recovered to between 145 and 312 a month (2,361 for the year). High Point's peaked at 109 in December and fell to 22 by June (651 for the year).
+Greensboro's service coordination fell from 337 in July to 31 in December and then recovered to between 145 and 312 a month (2,361 for the year).
+High Point's peaked at 109 in December and fell to 22 by June (651 for the year).
 
 ## 7. Financial assistance over time
 
@@ -281,24 +317,32 @@ thp |>
        x = NULL, y = "Dollars", fill = NULL)
 ```
 
-Greensboro distributed \$214,619 and High Point \$51,078. Greensboro's monthly total was lowest in December (\$2,349) and highest in June (\$47,500). Most of June is STRMU (\$38,548, or 81% of the month). STRMU is Greensboro's largest source over the year (\$95,806, or 45%). High Point's money is spread more evenly across the four sources, and its monthly total ranged from \$1,711 (May) to \$7,268 (December). High Point's STRMU is \$0 in 8 of 12 months.
+Greensboro distributed \$214,619 and High Point \$51,078.
+Greensboro's monthly total was lowest in December (\$2,349) and highest in June (\$47,500).
+Most of June is STRMU (\$38,548, or 81% of the month).
+STRMU is Greensboro's largest source over the year (\$95,806, or 45%).
+High Point's money is spread more evenly across the four sources, and its monthly total ranged from \$1,711 (May) to \$7,268 (December).
+High Point's STRMU is \$0 in 8 of 12 months.
 
 ## 8. What stands out, and what to ask THP
 
-**Things to Confirm**
-1. **December moves in opposite directions:** Greensboro decreases in contacts, referrals, service coordination, and dollars, while High Point sharply increases in contacts, referrals, service coordination, and bus passes.
-2. **Greensboro "Other contacts" 0 in May:** every other contact type looks normal that month.
-3. **High Point activity low through spring:** contacts drop from 247 in July to 23 in June. This could be real or a change in reporting.
-4. **Greensboro's June dollars are very high:** \$47,500 is mostly STRMU.
+**Things to Confirm** 1.
+**December moves in opposite directions:** Greensboro decreases in contacts, referrals, service coordination, and dollars, while High Point sharply increases in contacts, referrals, service coordination, and bus passes.
+2.
+**Greensboro "Other contacts" 0 in May:** every other contact type looks normal that month.
+3.
+**High Point activity low through spring:** contacts drop from 247 in July to 23 in June.
+This could be real or a change in reporting.
+4.
+**Greensboro's June dollars are very high:** \$47,500 is mostly STRMU.
 
-**Data issues**
-- Grocery bags include Higher Ground in Greensboro but not in High Point.
+**Data issues** - Grocery bags include Higher Ground in Greensboro but not in High Point.
 - Caseload is a monthly snapshot, so adding months together does not give a number of clients.
 - Zeros may be true or unreported months.
 
 **Questions for THP**
 
-- What is included in "Other contacts," "Referral - Other," and "Total units service"?
-- What changed in June for the caseload in the two zones?
-- Are the December numbers recorded under the right zones?
-- Are the zeros real zeros, or months with no reporting?
+-   What is included in "Other contacts," "Referral - Other," and "Total units service"?
+-   What changed in June for the caseload in the two zones?
+-   Are the December numbers recorded under the right zones?
+-   Are the zeros real zeros, or months with no reporting?

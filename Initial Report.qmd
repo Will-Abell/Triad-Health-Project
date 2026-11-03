@@ -1,6 +1,6 @@
 ---
 title: "Initial report"
-format: html
+format: pdf
 editor: visual
 ---
 
@@ -471,20 +471,36 @@ Education sessions occurred every month, with 22 sessions and a total attendance
 #| echo: false
 #| message: false
 #| warning: false
+#| fig-width: 11
+#| fig-height: 4
 
-#Year-to-date testing by population
-fy25 |>
-  filter(program == "Testing") |>
+# Year-to-date testing by population
+ytd_test <- fy25 |>
+  filter(program == "Testing",
+         report_month >= as.Date("2025-07-01"),
+         report_month <= as.Date("2026-03-01"))
+
+ytd_test |>
   ggplot(aes(report_month, ytd)) +
   geom_line(colour = "#6B1453", linewidth = 0.8) +
-  geom_point(colour = "#C4343B") +
-  geom_text(aes(label = ytd), vjust = -0.8, size = 2.5) +
-  facet_wrap(~ population, ncol = 2) +
+  geom_point(colour = "#C4343B", size = 1.8) +
+  geom_text(aes(label = ytd), vjust = -0.9, size = 2.8, colour = "grey30") +
+  facet_wrap(~ population, nrow = 1, scales = "free_y") +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b",
+               limits = as.Date(c("2025-06-20", "2026-03-12")),
+               expand = expansion(0)) +
+  scale_y_continuous(limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.15))) +
   coord_cartesian(clip = "off") +
-  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
-  scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.15))) +
-  labs(title = "Testing: year-to-date totals by target population", x = NULL, y = "YTD total") +
-  theme_minimal(base_size = 11)
+  labs(title = "Testing: year-to-date totals by target population, Jul 2025 – Mar 2026",
+       x = NULL, y = "YTD total") +
+  theme_minimal(base_size = 11) +
+  theme(plot.title.position = "plot",
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        strip.text = element_text(face = "bold", size = 11),
+        axis.text.x = element_text(size = 8),
+        panel.spacing.x = unit(1.5, "lines"))
 ```
 
 Looking at the total testing per month by target population, there is a generally linear trend, with each group getting roughly the same amount of tests per month proportionally. None of the populations have a major spike in tests for one month, with winter often decreasing the tests and the months considered warmer increasing their frequency. In terms of populations, Black women tend to receive the most tests by a large margin, with MSM and Latino individuals receiving about the same number of tests.
@@ -493,28 +509,49 @@ Looking at the total testing per month by target population, there is a generall
 #| echo: false
 #| message: false
 #| warning: false
+#| fig-width: 11
+#| fig-height: 4.5
 
-#Age composition over time
+# Age composition over time
 age_month <- demo_age |>
-  summarise(count = sum(count), .by = c(population, age, report_month))
+  filter(report_month >= as.Date("2025-07-01"),
+         report_month <= as.Date("2026-03-01")) |>
+  summarise(count = sum(count), .by = c(population, age, report_month)) |>
+  filter(count > 0)
+
+n_month <- age_month |>
+  summarise(n = sum(count), .by = c(population, report_month)) |>
+  arrange(population, report_month) |>
+  mutate(lab = if_else(row_number() == 1, paste0("n = ", n), as.character(n)),
+         .by = population)
 
 age_month |>
   ggplot(aes(report_month, count, fill = age)) +
-  geom_col(position = "fill", width = 20) +
-  geom_text(data = summarise(age_month, n = sum(count), .by = c(population, report_month)),
-            aes(report_month, 1, label = paste0("n=", n)), inherit.aes = FALSE,
-            vjust = -0.5, size = 2.4, colour = "grey30") +
-  facet_wrap(~ population, ncol = 2) +
+  geom_col(position = "fill", width = 22) +
+  geom_text(data = n_month,
+            aes(report_month, 1, label = lab), inherit.aes = FALSE,
+            vjust = -0.6, size = 2.8, colour = "grey30") +
+  facet_wrap(~ population, nrow = 1) +
   scale_fill_manual(values = c("Under 18" = "#F2C744", "18-24" = "#C4343B",
                                "25-34" = "#6B1453", "35+" = "grey60")) +
-  scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.08))) +
-  scale_x_date(date_breaks = "1 month", date_labels = "%b") +
+  scale_y_continuous(labels = scales::percent,
+                     expand = expansion(mult = c(0, 0.1))) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b",
+               limits = as.Date(c("2025-06-15", "2026-03-17")),
+               expand = expansion(0)) +
   coord_cartesian(clip = "off") +
-  labs(title = "Testing: age composition by month, Jul 2025 - Mar 2026",
-       subtitle = "n = tests that month. Small months (e.g. Latino, MSM) swing more, so read shares with care.",
+  labs(title = "Testing: age composition by month, Jul 2025 – Mar 2026",
+       subtitle = paste("n = number of tests that month (shown above each bar).",
+                        "Small months (e.g. Latino, MSM) swing more, so read shares with care."),
        x = NULL, y = "Share of tests", fill = "Age") +
   theme_minimal(base_size = 11) +
-  theme(legend.position = "top")
+  theme(legend.position = "top",
+        legend.justification = "left",
+        plot.title.position = "plot",
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        strip.text = element_text(face = "bold", size = 11, margin = margin(b = 12)),
+        axis.text.x = element_text(size = 8))
 ```
 
 Investigating then share of tests by month faceted by demographic groups, It is clear the most prevalent group is 18-24 year olds, followed by 25-34 year olds, with the least amount per month tending to be individuals who are under 18 year olds. The primary outlier is November for MSM individuals, in which a significantly higher proportion of the population that was tested were under 18.
@@ -947,4 +984,3 @@ date_higher_ground|>
 ```
 
 The above graph contains data from Higher Ground and shows demographic data related to the ethnicity served through Higher Ground. Based on this graph, we can see that African American members make up the largest group served, and this group has also experienced steep growth over the course of 2026. Those identifying as white and LatinX members followed in terms of the count of total population served. No members were recorded as belonging to "other" ethnicity.
-
