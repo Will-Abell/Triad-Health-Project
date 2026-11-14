@@ -403,6 +403,51 @@ p_caseload <- function(d) {
     x_months(d) + y_count() + coord_cartesian(clip = "off") +
     labs(title = "Clients on caseload")
 }
+# ---- Contacts per client on caseload (added by Josie) -----------------------
+# How many client contacts (calls, visits, other) were logged for each client on
+# the caseload, by zone and month. Dividing by caseload lets the two zones be
+# compared fairly, because Greensboro has about 3x as many clients as High Point.
+p_contacts <- function(d) {
+  
+  # DENOMINATOR: clients on the caseload each month, for each zone.
+  # zone_rows() pulls the "Caseload" row from the Greensboro and High Point
+  # sheets. select() keeps three columns and renames value -> caseload.
+  clients <- zone_rows(d, "^Caseload$") |>
+    select(zone, month, caseload = value)
+  
+  # NUMERATOR: total client contacts logged each month, for each zone.
+  contacts <- zone_rows(d, "^TOTAL CONTACTS$") |>
+    select(zone, month, contacts = value)
+  
+  # Put the two tables side by side (matched on zone + month), then divide.
+  # filter(caseload > 0) avoids dividing by zero in a month with no caseload.
+  df <- inner_join(contacts, clients, by = c("zone", "month")) |>
+    filter(caseload > 0) |>
+    mutate(per_client = contacts / caseload)
+  
+  # No zone sheets uploaded -> nothing to draw. Returning NULL tells the app to
+  # leave this panel blank (the same rule every other chart follows).
+  if (nrow(df) == 0) return(NULL)
+  
+  # The highest month for each zone. Used in the chart subtitle below, so the
+  # text updates by itself whenever new data or different months are chosen.
+  peaks <- df |>
+    slice_max(per_client, n = 1, by = zone, with_ties = FALSE) |>
+    arrange(zone)
+  
+  ggplot(df, aes(month, per_client, colour = zone)) +  # one line per zone
+    geom_line(linewidth = 0.7) +                        # the line
+    geom_point(size = 1.3) +                            # a dot for each month
+    scale_colour_manual(values = zone_colors) +         # THP zone colours (set at top of app.R)
+    x_months(d) +                                       # same month axis as every other chart
+    y_count() +                                         # y axis starts at 0
+    labs(title = "Contacts per client on caseload",
+         subtitle = paste0("Peak month: ",              # built from the data, never typed in
+                           str_flatten(paste0(peaks$zone, " ", round(peaks$per_client, 1),
+                                              " (", format(peaks$month, "%b %Y"), ")"), "; ")))
+  # Note: the app adds theme_thp (fonts, legend position) to this chart
+  # automatically, so no theme code is needed here.
+}
 
 # ---- Where each chart goes: function, width and height in inches ------------
 full <- 7.7
@@ -412,12 +457,15 @@ charts <- list(
   education  = list(plot = p_education,  w = half, h = 2.1),
   patients   = list(plot = p_patients,   w = half, h = 2.1),
   positivity = list(plot = p_positivity, w = half, h = 2.5),
-  finance    = list(plot = p_finance,    w = half, h = 2.5),
-  services   = list(plot = p_services,   w = half, h = 2.1),
-  referrals  = list(plot = p_referrals,  w = half, h = 2.1),
-  caseload   = list(plot = p_caseload,   w = half, h = 1.85),
-  targets    = list(plot = p_targets,    w = half, h = 1.95)
+  finance    = list(plot = p_finance,    w = half, h = 2.5),   # back to Will's original
+  services   = list(plot = p_services,   w = half, h = 2.1),   # back to Will's original
+  referrals  = list(plot = p_referrals,  w = half, h = 2.1),   # back to Will's original
+  caseload   = list(plot = p_caseload,   w = half, h = 2.1),   # was 1.6, now matches page 1
+  contacts   = list(plot = p_contacts,   w = half, h = 2.1),   # was 1.6, now matches page 1
+  targets    = list(plot = p_targets,    w = half, h = 1.8)
 )
+# The server loops over this list, so adding the "contacts" line is all it takes
+# for the app to draw the chart. No server code needs to change.
 
 chart_box <- function(id) {
   div(class = if (charts[[id]]$w == full) "chart full" else "chart",
@@ -649,6 +697,7 @@ css <- "
   .kpi .name { font-size: 7.5pt; color: #555; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.06in 0.12in; }
   .chart.full { grid-column: 1 / -1; }
+  .facts.wide { grid-column: 1 / -1; }
   .facts ul { margin: 2px 0 0; padding-left: 14px; font-size: 8.3pt; line-height: 1.38; }
   .facts li { margin-bottom: 5px; } .facts li::marker { color: #C4343B; }
   .facts b { color: #6B1453; }
@@ -748,7 +797,12 @@ ui <- fluidPage(
           div(class = "grid", facts_box("facts_resources"), chart_box("finance"),
               chart_box("services"), chart_box("referrals")),
           div(class = "section", "Caseload & client contact"),
-          div(class = "grid", facts_box("facts_caseload"), chart_box("caseload")),
+          div(class = "grid",
+              chart_box("caseload"),                                   # left: clients on caseload
+              chart_box("contacts"),                                   # right: contacts per client (Josie)
+              div(class = "facts wide", uiOutput("facts_caseload"))),  # summary text, full width underneath
+          # "facts_caseload" is the same text Will already wrote. It now sits in a wide
+          # row under the two charts instead of beside one chart.
           div(class = "section", "Target populations & Higher Ground"),
           div(class = "grid", facts_box("facts_targets"), chart_box("targets")),
           uiOutput("footer2"))
