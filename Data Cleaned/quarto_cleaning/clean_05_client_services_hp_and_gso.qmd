@@ -340,3 +340,93 @@ date_cleaned_3 |>
 
 
 ```
+```{r}
+library(tidyverse)
+library(lubridate)
+
+date_cleaned_3 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(
+    total = sum(value_referral_substance_use, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total)) +
+  geom_col(fill = "#6B1453", width = 20) +
+  scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Substance Use Referrals",
+    x = NULL,
+    y = "Referral Counts"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+```{r}
+date_cleaned_3 |>
+  group_by(month = floor_date(date, "month")) |>
+  summarise(
+    total = sum(value_referral_substance_use, na.rm = TRUE),
+    .groups = "drop")|>
+  ggplot(aes(month, total)) +
+  geom_line(colour = "#6B1453", linewidth = 0.8) +
+  geom_point(colour = "#C4343B") +
+  labs(title = "Substance Abuse Referrals", x = NULL, y = "Referral Count") +
+  theme_minimal(base_size = 11)
+  
+
+```
+```{r}
+#| echo: false
+higher_ground<-read.csv("~/Triad-Health-Project/Data Cleaned/02_higher_ground/higher_ground_clean.csv")
+
+date_higher_ground <- higher_ground_clean |>
+  mutate(date = ymd(date))  # For dates like "2026-10-24"
+```
+```{r}
+#| echo: false
+library(tidyverse)
+library(lubridate)
+
+# Replace these with the columns you want to plot
+columns_to_plot <- c(
+  "value_african_american_members",
+  "value_white_members", 
+  "value_latinx_members",
+  "value_other_race_ethnicity_members"
+)
+
+date_higher_ground|>
+  pivot_longer(
+    cols = all_of(columns_to_plot),
+    names_to = "ethnicities",
+    values_to = "count"
+  ) |>
+  group_by(month = floor_date(date, "month"), ethnicities) |>
+  summarise(
+    total = sum(count, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(month, total, colour = ethnicities)) +
+  geom_line(linewidth = 0.8) +
+  geom_point() +
+  scale_colour_manual(values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E")) +
+    scale_x_date(date_breaks = "1 month", date_labels = "%b %Y") +
+  labs(
+    title = "Higher Ground Ethnicities by Month",
+    x = NULL,
+    y = "Total Count",
+    colour = "Type"
+  ) +
+  theme_minimal(base_size = 11)+
+  scale_colour_manual(
+    values = c("#6B1453", "#C4343B", "#397A83", "#D9A62E"),
+    labels = c(
+      "value_african_american_members" = "African American Members",
+      "value_white_members" = "White Members", 
+      "value_latinx_members" = "LatinX Members",
+      "value_other_race_ethnicity_members" = "Other ethnicity members"
+    ))+
+        theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```

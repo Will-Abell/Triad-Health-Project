@@ -449,6 +449,110 @@ p_contacts <- function(d) {
   # automatically, so no theme code is needed here.
 }
 
+#contact types
+#contact types
+p_contact_types <- function(d) {
+  # CHANGE these to the exact metric names in the HG tab.
+  contact_labels <- c(
+    "Office visits"  = "Office visits",
+    "Phone calls"    = "Phone calls",
+    "Home visits"    = "Home visits",
+    "Other contacts" = "Other contacts"
+  )
+  
+  df <- d$agg |>
+    filter(
+      sheet == "GSO data only",
+      metric %in% names(contact_labels)
+    ) |>
+    mutate(
+      type = factor(
+        unname(contact_labels[metric]),
+        levels = unname(contact_labels)
+      )
+    ) |>
+    group_by(month, type) |>
+    summarise(value = sum(value), .groups = "drop")
+  
+  if (nrow(df) == 0) return(NULL)
+  # One highest point per category; ties use the earliest month.
+  peaks <- df |>
+    arrange(month) |>
+    group_by(type) |>
+    slice_max(value, n = 1, with_ties = FALSE) |>
+    ungroup()
+  
+  ggplot(df, aes(month, value, colour = type)) +
+    geom_line(linewidth = 0.7) +
+    geom_point(size = 1.6) +
+    geom_text(
+      data = peaks,
+      aes(label = scales::comma(value)),
+      vjust = -0.8,
+      size = 2.3,
+      show.legend = FALSE
+    ) +
+    scale_colour_manual(
+      values = c(
+        "Office visits"   = burgundy,
+        "Phone calls"     = red,
+        "Home visits"     = gold,
+        "Other contacts"  = slate
+      ),
+      drop = FALSE
+    ) +
+    x_months(d) +
+    y_count(breaks = breaks_pretty()) +
+    labs(
+      title = "Visits and contacts",
+    ) 
+}
+#higher ground demographics
+# ---- Higher Ground race and ethnicity ---------------------------------------
+p_hg_ethnicities <- function(d) {
+  ethnicity_labels <- c(
+    "African American Members" = "African American members",
+    "White Members"= "White members",
+    "Latinx Members"= "Latinx members",
+    "Other Race/Ethnicity Members"  = "Other race/ethnicity members"
+  )
+  
+  df <- d$agg |>
+    filter(
+      sheet == "HG",
+      metric %in% names(ethnicity_labels)
+    ) |>
+    mutate(
+      ethnicity = factor(
+        unname(ethnicity_labels[metric]),
+        levels = unname(ethnicity_labels)
+      )
+    ) |>
+    group_by(month, ethnicity) |>
+    summarise(value = sum(value), .groups = "drop")
+  
+  if (nrow(df) == 0) return(NULL)
+  
+  ggplot(df, aes(month, value, colour = ethnicity)) +
+    geom_line(linewidth = 0.7) +
+    geom_point(size = 1.6) +
+    scale_colour_manual(
+      values = c(
+        "African American members"    = burgundy,
+        "White members"               = red,
+        "Latinx members"              = gold,
+        "Other race/ethnicity members" = slate
+      ),
+      drop = FALSE
+    ) +
+    x_months(d) +
+    y_count(breaks = breaks_pretty()) +
+    labs(
+      title = "Higher Ground race and ethnicity by month",
+      subtitle = "Monthly member counts"
+    )
+}
+
 # ---- Where each chart goes: function, width and height in inches ------------
 full <- 7.7
 half <- 3.79
@@ -462,6 +566,8 @@ charts <- list(
   referrals  = list(plot = p_referrals,  w = half, h = 2.1),   # back to Will's original
   caseload   = list(plot = p_caseload,   w = half, h = 2.1),   # was 1.6, now matches page 1
   contacts   = list(plot = p_contacts,   w = half, h = 2.1),   # was 1.6, now matches page 1
+  contact_types = list(plot = p_contact_types, w = half, h = 2.1),
+  hg_ethnicities = list(plot = p_hg_ethnicities, w = half, h = 2.1),
   targets    = list(plot = p_targets,    w = half, h = 1.8)
 )
 # The server loops over this list, so adding the "contacts" line is all it takes
@@ -471,7 +577,6 @@ chart_box <- function(id) {
   div(class = if (charts[[id]]$w == full) "chart full" else "chart",
       plotOutput(id, width = "100%", height = paste0(charts[[id]]$h, "in")))
 }
-
 
 # =============================================================================
 # 3. KEY STATISTICS
@@ -796,16 +901,27 @@ ui <- fluidPage(
           div(class = "section", "Resource allocation"),
           div(class = "grid", facts_box("facts_resources"), chart_box("finance"),
               chart_box("services"), chart_box("referrals")),
-          div(class = "section", "Caseload & client contact"),
+          #end page two
+          uiOutput("footer2")),
+          #start page three
+          div(class = "page",
+              uiOutput("banner3"),
+              div(class = "section", "Caseload & client contact"),
           div(class = "grid",
               chart_box("caseload"),                                   # left: clients on caseload
-              chart_box("contacts"),                                   # right: contacts per client (Josie)
+              chart_box("contacts"), 
+              chart_box("contact_types"),
+              # right: contacts per client (Josie)
               div(class = "facts wide", uiOutput("facts_caseload"))),  # summary text, full width underneath
           # "facts_caseload" is the same text Will already wrote. It now sits in a wide
           # row under the two charts instead of beside one chart.
           div(class = "section", "Target populations & Higher Ground"),
-          div(class = "grid", facts_box("facts_targets"), chart_box("targets")),
-          uiOutput("footer2"))
+          div(class = "grid", 
+              chart_box("hg_ethnicities"),
+              div(class = "facts wide", uiOutput("facts_targets")), 
+              chart_box("targets")
+              ),
+          uiOutput("footer3"))
   )
 )
 
@@ -892,13 +1008,19 @@ server <- function(input, output, session) {
   output$banner2 <- renderUI(div(class = "banner small",
     div(class = "title", title()),
     div(class = "period", period())))
+  #added for third page
+  output$banner3 <- renderUI(div(class = "banner small",
+    div(class = "title", title()),
+    div(class = "period", period())))
 
   footer <- function(page) renderUI(div(class = "footer",
     span(paste0("Source: THP Data Aggregation, Agency Goal 1 and Dashboard workbooks. Generated ",
                 format(Sys.Date(), "%B %d, %Y"), ".")),
-    span(paste("Page", page, "of 2"))))
+    span(paste("Page", page, "of 3"))))
   output$footer1 <- footer(1)
   output$footer2 <- footer(2)
+  #added for third page
+  output$footer3 <- footer(3)
 
   # ---- Headline numbers ----
   output$kpis <- renderUI({
