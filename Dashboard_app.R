@@ -280,32 +280,111 @@ p_patients <- function(d) {
     geom_point(colour = red, size = 1.6) +
     geom_text(aes(label = value), vjust = -0.9, size = 2.3, check_overlap = TRUE) +
     x_months(d) + y_count() +
-    labs(title = "People tested each month",
+    labs(title = "Testing visits each month",
          subtitle = paste0(total(df$value), " testing visits (monthly counts, so repeat visitors count again)"))
 }
 
 # ---- Testing results (Dashboard workbook) -----------------------------------
 p_positivity <- function(d) {
-  if (nrow(d$dash) == 0) return(NULL)
-
-  df <- d$dash |>
-    summarise(tests = sum(tests), positives = sum(positives), .by = c(infection, month)) |>
-    mutate(infection = factor(infection, c("HIV", "Syphilis", "Gonorrhea", "Chlamydia"))) |>
-    mutate(panel = paste0(infection, "\n", percent(sum(positives) / sum(tests), 0.1),
-                          " positive (", sum(positives), " of ", comma(sum(tests)), ")"),
-           .by = infection) |>
-    arrange(infection) |>
-    mutate(panel = fct_inorder(panel))
-
-  ggplot(df, aes(month)) +
-    geom_col(aes(y = tests, fill = "Tests run"), width = 22) +
-    geom_col(aes(y = positives, fill = "Positive results"), width = 22) +
-    scale_fill_manual(values = c("Tests run" = "grey82", "Positive results" = red),
-                      breaks = c("Tests run", "Positive results")) +
-    facet_wrap(~ panel, nrow = 2) +
-    x_months(d, thin = 2) + y_count() +
-    labs(title = "Tests run and positive results",
-         subtitle = "Greensboro and High Point combined")
+  
+  if (isTRUE(d$empty)) return(NULL)
+  
+  testing <- d$dash |>
+    filter(
+      !is.na(tests),
+      !is.na(positives)
+    )
+  
+  if (nrow(testing) == 0) {
+    return(
+      ggplot() +
+        annotate(
+          "text",
+          x = 0,
+          y = 0,
+          label = "No testing results available\nfor the selected months.",
+          size = 3
+        ) +
+        labs(title = "Testing results") +
+        theme(
+          axis.text = element_blank(),
+          axis.title = element_blank(),
+          panel.grid = element_blank()
+        )
+    )
+  }
+  
+  results <- testing |>
+    group_by(infection) |>
+    summarise(
+      tests = sum(tests),
+      positives = sum(positives),
+      .groups = "drop"
+    ) |>
+    filter(tests > 0) |>
+    mutate(
+      positive_rate = positives / tests,
+      label = paste0(
+        percent(positive_rate, accuracy = 0.1),
+        " (", comma(positives),
+        " of ", comma(tests), ")"
+      )
+    )
+  
+  if (nrow(results) == 0) {
+    return(
+      ggplot() +
+        annotate(
+          "text",
+          x = 0,
+          y = 0,
+          label = "Zero tests recorded.\nA percentage cannot be calculated.",
+          size = 3
+        ) +
+        labs(title = "Testing results") +
+        theme(
+          axis.text = element_blank(),
+          axis.title = element_blank(),
+          panel.grid = element_blank()
+        )
+    )
+  }
+  
+  recorded_months <- sort(unique(testing$month))
+  
+  date_label <- paste0(
+    format(min(recorded_months), "%b %Y"),
+    " – ",
+    format(max(recorded_months), "%b %Y"),
+    " (", length(recorded_months), " recorded months)"
+  )
+  
+  ggplot(
+    results,
+    aes(
+      x = positive_rate,
+      y = reorder(infection, positive_rate)
+    )
+  ) +
+    geom_col(
+      fill = burgundy,
+      width = 0.6
+    ) +
+    geom_text(
+      aes(label = label),
+      hjust = -0.1,
+      size = 2.8
+    ) +
+    scale_x_continuous(
+      labels = label_percent(accuracy = 1),
+      expand = expansion(mult = c(0, 0.65))
+    ) +
+    labs(
+      title = "Percentage of tests with positive results",
+      subtitle = paste0("Available results: ", date_label),
+      x = "Percentage positive",
+      y = NULL
+    )
 }
 
 # ---- Target populations (Agency Goal 1 workbook) ----------------------------
