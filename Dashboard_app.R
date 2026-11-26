@@ -37,7 +37,7 @@ read_agg_sheet <- function(path, sheet) {
   raw <- read_excel(path, sheet, col_names = FALSE, col_types = "text",
                     .name_repair = "unique_quiet")
   if (ncol(raw) < 2) return(NULL)
-
+  
   # Excel stores dates as day counts; 40000-60000 covers years 2009-2064
   is_date <- function(x) {
     n <- suppressWarnings(as.numeric(x))
@@ -45,13 +45,13 @@ read_agg_sheet <- function(path, sheet) {
   }
   header <- which(apply(raw, 1, \(row) sum(is_date(row)) >= 6))[1]
   if (is.na(header)) return(NULL)
-
+  
   date_cols <- which(is_date(unlist(raw[header, ])))
   months    <- as.Date(as.numeric(unlist(raw[header, date_cols])), origin = "1899-12-30")
-
+  
   data <- raw[-seq_len(header), c(1, date_cols)]
   names(data) <- c("metric", as.character(months))
-
+  
   data |>
     filter(!is.na(metric)) |>
     pivot_longer(-metric, names_to = "month", values_to = "value") |>
@@ -84,11 +84,11 @@ read_goal_sheet <- function(path, sheet) {
   # Months come from the sheet name (the date headers inside are not reliable)
   start  <- as.Date(paste0("20", str_sub(sheet, 4, 5), "-07-01"))
   months <- seq(start, by = "month", length.out = 12)
-
+  
   raw <- read_excel(path, sheet, range = cell_cols("A:M"), col_names = FALSE,
                     col_types = "text", .name_repair = "unique_quiet")
   names(raw) <- c("label", as.character(months))
-
+  
   raw |>
     filter(!is.na(label), !str_detect(label, "^Agency Goal")) |>
     mutate(program = if_else(label %in% programs, label, NA_character_)) |>
@@ -115,10 +115,10 @@ read_goal <- function(path) {
 read_dash_sheet <- function(path, sheet, fy_start) {
   m     <- match(str_sub(sheet, 1, 3), month.abb)
   month <- as.Date(sprintf("%d-%02d-01", fy_start + (m < 7), m))
-
+  
   raw <- read_excel(path, sheet, range = cell_cols("A:P"), col_names = FALSE,
                     col_types = "text", .name_repair = "unique_quiet")
-
+  
   bind_rows(tibble(zone = "Greensboro", value = raw[[1]],  label = raw[[3]]),
             tibble(zone = "High Point", value = raw[[14]], label = raw[[16]])) |>
     filter(str_detect(value, "^\\d+\\s*/\\s*\\d+$")) |>
@@ -135,7 +135,7 @@ read_dash <- function(path, file_name) {
   # The sheets only say "July", "Aug", ... so the year comes from the file name
   fy_start <- as.numeric(str_extract(file_name, "20\\d\\d"))
   if (is.na(fy_start)) fy_start <- fy_of(Sys.Date())
-
+  
   excel_sheets(path) |>
     str_subset("^[A-Za-z]+ All Data$") |>
     map(\(s) read_dash_sheet(path, s, fy_start)) |>
@@ -155,7 +155,7 @@ empty <- list(
 load_files <- function(files) {
   out <- c(empty, list(found = character(), skipped = character()))
   if (is.null(files)) return(out)
-
+  
   for (i in seq_len(nrow(files))) {
     path <- files$datapath[i]
     name <- files$name[i]
@@ -169,7 +169,7 @@ load_files <- function(files) {
         out$agg <- bind_rows(out$agg, read_agg(path)); "Data Aggregation"
       } else NA
     }, error = \(e) NA)
-
+    
     if (is.na(kind)) out$skipped <- c(out$skipped, name)
     else             out$found   <- c(out$found, kind)
   }
@@ -246,7 +246,7 @@ p_events <- function(d) {
   df <- sheet_rows(d, "SHW", "^Community Event|^Testing Events") |>
     mutate(type = if_else(str_detect(metric, "Tabling"), "Community tabling", "Testing events"))
   if (nrow(df) == 0) return(NULL)
-
+  
   ggplot(df, aes(month, value, fill = type)) +
     geom_col(width = 22) +
     scale_fill_manual(values = c("Community tabling" = red, "Testing events" = burgundy)) +
@@ -260,7 +260,7 @@ p_education <- function(d) {
   att  <- sheet_rows(d, "SHW", "individuals that attended")
   sess <- sheet_rows(d, "SHW", "^Health Education Sessions")
   if (nrow(att) == 0) return(NULL)
-
+  
   ggplot(att, aes(month, value)) +
     geom_col(fill = red, width = 22) +
     geom_text(aes(label = value), vjust = -0.4, size = 2.3, check_overlap = TRUE) +
@@ -274,7 +274,7 @@ p_education <- function(d) {
 p_patients <- function(d) {
   df <- sheet_rows(d, "SHW", "^Total Patients")
   if (nrow(df) == 0) return(NULL)
-
+  
   ggplot(df, aes(month, value)) +
     geom_line(colour = burgundy, linewidth = 0.7) +
     geom_point(colour = red, size = 1.6) +
@@ -395,7 +395,7 @@ p_targets <- function(d) {
     mutate(ytd = cumsum(value),
            population = paste0(population, " (", comma(sum(value)), ")"), .by = population)
   if (nrow(df) == 0) return(NULL)
-
+  
   ggplot(df, aes(month, ytd, colour = population)) +
     geom_line(linewidth = 0.7) +
     geom_point(size = 1.3) +
@@ -418,10 +418,10 @@ funding_rows <- function(d) {
 p_finance <- function(d) {
   df <- funding_rows(d)
   if (nrow(df) == 0) return(NULL)
-
+  
   df <- df |>
     mutate(panel = paste0(zone, ": ", dollar(sum(value), accuracy = 1)), .by = zone)
-
+  
   ggplot(df, aes(month, value, fill = source)) +
     geom_col(width = 22) +
     scale_fill_manual(values = c(red, burgundy, gold, slate)) +
@@ -437,7 +437,7 @@ p_services <- function(d) {
              str_replace("HIV education", "HIV education & adherence")) |>
     summarise(value = sum(value), .by = c(zone, service))
   if (nrow(df) == 0) return(NULL)
-
+  
   ggplot(df, aes(value, fct_reorder(service, value, sum), fill = zone)) +
     geom_col(position = position_dodge(0.8), width = 0.75) +
     geom_text(aes(label = comma(value)), position = position_dodge(0.8),
@@ -455,7 +455,7 @@ p_referrals <- function(d) {
     mutate(type = str_remove(metric, "^Referral - ")) |>
     summarise(value = sum(value), .by = c(zone, type))
   if (nrow(df) == 0) return(NULL)
-
+  
   ggplot(df, aes(value, fct_reorder(type, value, sum), fill = zone)) +
     geom_col(width = 0.75, position = position_stack(reverse = TRUE)) +
     geom_text(data = \(x) summarise(x, value = sum(value), .by = type),
@@ -472,7 +472,7 @@ p_referrals <- function(d) {
 p_caseload <- function(d) {
   df <- zone_rows(d, "^Caseload$")
   if (nrow(df) == 0) return(NULL)
-
+  
   ggplot(df, aes(month, value, colour = zone)) +
     geom_line(linewidth = 0.7) +
     geom_point(size = 1.3) +
@@ -633,21 +633,24 @@ p_hg_ethnicities <- function(d) {
 }
 
 # ---- Where each chart goes: function, width and height in inches ------------
-full <- 7.7
-half <- 3.79
+full  <- 7.7
+half  <- 3.79     # two charts per row
+third <- 2.48     # three charts per row: (7.7 - 2 gaps of 0.12) / 3
 charts <- list(
-  events     = list(plot = p_events,     w = half, h = 2.1),
-  education  = list(plot = p_education,  w = half, h = 2.1),
-  patients   = list(plot = p_patients,   w = half, h = 2.1),
-  positivity = list(plot = p_positivity, w = half, h = 2.5),
-  finance    = list(plot = p_finance,    w = half, h = 2.5),   # back to Will's original
-  services   = list(plot = p_services,   w = half, h = 2.1),   # back to Will's original
-  referrals  = list(plot = p_referrals,  w = half, h = 2.1),   # back to Will's original
-  caseload   = list(plot = p_caseload,   w = half, h = 2.1),   # was 1.6, now matches page 1
-  contacts   = list(plot = p_contacts,   w = half, h = 2.1),   # was 1.6, now matches page 1
-  contact_types = list(plot = p_contact_types, w = half, h = 2.1),
-  hg_ethnicities = list(plot = p_hg_ethnicities, w = half, h = 2.1),
-  targets    = list(plot = p_targets,    w = half, h = 1.8)
+  # Page 1
+  events         = list(plot = p_events,         w = third, h = 1.9),
+  education      = list(plot = p_education,      w = third, h = 1.9),
+  patients       = list(plot = p_patients,       w = third, h = 1.9),
+  positivity     = list(plot = p_positivity,     w = half,  h = 2.2),
+  # Page 2
+  finance        = list(plot = p_finance,        w = third, h = 2.15),
+  services       = list(plot = p_services,       w = third, h = 2.15),
+  referrals      = list(plot = p_referrals,      w = third, h = 2.15),
+  caseload       = list(plot = p_caseload,       w = third, h = 1.75),
+  contacts       = list(plot = p_contacts,       w = third, h = 1.75),
+  contact_types  = list(plot = p_contact_types,  w = third, h = 1.75),
+  hg_ethnicities = list(plot = p_hg_ethnicities, w = third, h = 1.75),
+  targets        = list(plot = p_targets,        w = third, h = 1.75)
 )
 # The server loops over this list, so adding the "contacts" line is all it takes
 # for the app to draw the chart. No server code needs to change.
@@ -680,7 +683,7 @@ facts_outreach <- function(d) {
   visits  <- sheet_rows(d, "SHW", "^Total Patients")
   prep    <- sheet_rows(d, "SHW", "^Referred to PrEP")
   quiet   <- filter(monthly(events), value == 0)$month
-
+  
   c(
     if (nrow(events)) paste0(
       b(total(events$value), " outreach events"), " were held: ", total(tabling$value),
@@ -720,7 +723,7 @@ facts_testing <- function(d) {
   zone <- rates("zone")
   top  <- inf[1, ]
   low  <- inf[nrow(inf), ]
-
+  
   c(
     paste0(b(comma(sum(inf$tests)), " tests"), " were run for ", and(sort(inf$infection)), ", and ",
            b(sum(inf$positives)), " came back positive (", percent(sum(inf$positives) / sum(inf$tests), 0.1), ")."),
@@ -745,13 +748,13 @@ facts_resources <- function(d) {
   supplies  <- zone_rows(d, "^Bus passes|^Grocery bags|^Toiletry|^Ensure") |>
     summarise(value = sum(value), .by = metric) |> arrange(desc(value)) |>
     mutate(metric = str_to_lower(str_remove(metric, " \\(this.*")))
-
+  
   # dollars per client = zone total / that zone's average monthly caseload
   per_client <- dollars |>
     summarise(dollars = sum(value), .by = zone) |>
     inner_join(summarise(caseload, clients = mean(value), .by = zone), by = "zone") |>
     arrange(zone)
-
+  
   c(
     if (nrow(dollars)) paste0(
       b(dollar(sum(dollars$value), 1)), " in financial assistance was given: ",
@@ -782,13 +785,13 @@ facts_caseload <- function(d) {
   contacts <- zone_rows(d, "^TOTAL CONTACTS$")
   flow     <- function(pattern) sum(sheet_rows(d, "HP & GSO data", pattern)$value)
   if (nrow(caseload) == 0) return(NULL)
-
+  
   all   <- arrange(monthly(caseload), month)
   last  <- caseload |> filter(month == max(month)) |> arrange(zone)
   rate  <- inner_join(summarise(contacts, contacts = sum(value), .by = zone),
                       summarise(caseload, clients = sum(value), .by = zone), by = "zone") |>
     arrange(zone)
-
+  
   c(
     paste0("The combined caseload averaged ", b(round(mean(all$value)), " clients"), " a month, moving from ",
            first(all$value), " in ", mon(first(all$month)), " to ", b(last(all$value)), " in ",
@@ -808,7 +811,7 @@ facts_targets <- function(d) {
   meals   <- sheet_rows(d, "HG", "^Meals Served")
   groups  <- sheet_rows(d, "HG", "Participating in Support Groups")
   group_sessions <- sheet_rows(d, "HG", "^Support Group Sessions")
-
+  
   c(
     if (nrow(tested)) paste0(
       "Tests reaching target populations: ", and(paste0(b(comma(tested$value)), " ", tested$population)), "."),
@@ -880,10 +883,14 @@ css <- "
   .kpi .value { font-size: 17pt; font-weight: 700; color: #6B1453; line-height: 1.15; }
   .kpi .name { font-size: 7.5pt; color: #555; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.06in 0.12in; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.06in 0.12in; }
   .chart.full { grid-column: 1 / -1; }
   .facts.wide { grid-column: 1 / -1; }
-  .facts ul { margin: 2px 0 0; padding-left: 14px; font-size: 8.3pt; line-height: 1.38; }
-  .facts li { margin-bottom: 5px; } .facts li::marker { color: #C4343B; }
+  /* Full-width key statistics flow into two columns to save height */
+  .facts.wide ul { column-count: 2; column-gap: 0.25in; }
+  .facts.wide li { break-inside: avoid; }
+  .facts ul { margin: 2px 0 0; padding-left: 14px; font-size: 8pt; line-height: 1.33; }
+  .facts li { margin-bottom: 3px; } .facts li::marker { color: #C4343B; }
   .facts b { color: #6B1453; }
   .shiny-plot-output img { width: 100%; height: 100%; }
   .footer { position: absolute; bottom: 0.2in; left: 0.4in; right: 0.4in; font-size: 6.5pt; color: #888;
@@ -947,10 +954,10 @@ pdf_libraries <- tagList(
 ui <- fluidPage(
   title = "THP Dashboard",
   tags$head(tags$style(HTML(css)), tags$script(HTML(js)), pdf_libraries),
-
+  
   div(id = "loading", class = "show",
       h1("Triad Health Project"), p("Building your dashboard…"), div(class = "spinner")),
-
+  
   div(class = "controls",
       h3("THP Dashboard"),
       div(class = "hint", "Upload any of the Data Aggregation, Agency Goal 1 and Dashboard
@@ -963,44 +970,36 @@ ui <- fluidPage(
           checkboxGroupInput("months", "Months to include", choices = NULL)),
       tags$button("Download PDF", class = "btn btn-print", onclick = "downloadPdf()")
   ),
-
+  
   div(class = "report",
       div(class = "page",
           uiOutput("banner"),
           div(class = "section", "At a glance"),
           uiOutput("kpis"),
+          # Three charts in one row, key statistics in two columns underneath
           div(class = "section", "Outreach & education"),
-          div(class = "grid", facts_box("facts_outreach"), chart_box("events"),
-              chart_box("education"), chart_box("patients")),
+          div(class = "grid3", chart_box("events"), chart_box("education"),
+              chart_box("patients"),
+              div(class = "facts wide", uiOutput("facts_outreach"))),
           div(class = "section", "Testing results"),
           div(class = "grid", facts_box("facts_testing"), chart_box("positivity")),
           uiOutput("footer1")),
+      
+      # ---- Page 2 ----
       div(class = "page",
           uiOutput("banner2"),
           div(class = "section", "Resource allocation"),
-          div(class = "grid", facts_box("facts_resources"), chart_box("finance"),
-              chart_box("services"), chart_box("referrals")),
-          #end page two
-          uiOutput("footer2")),
-          #start page three
-          div(class = "page",
-              uiOutput("banner3"),
-              div(class = "section", "Caseload & client contact"),
-          div(class = "grid",
-              chart_box("caseload"),                                   # left: clients on caseload
-              chart_box("contacts"), 
+          div(class = "grid3", chart_box("finance"), chart_box("services"),
+              chart_box("referrals"),
+              div(class = "facts wide", uiOutput("facts_resources"))),
+          div(class = "section", "Caseload & client contact"),
+          div(class = "grid3", chart_box("caseload"), chart_box("contacts"),
               chart_box("contact_types"),
-              # right: contacts per client (Josie)
-              div(class = "facts wide", uiOutput("facts_caseload"))),  # summary text, full width underneath
-          # "facts_caseload" is the same text Will already wrote. It now sits in a wide
-          # row under the two charts instead of beside one chart.
+              div(class = "facts wide", uiOutput("facts_caseload"))),
           div(class = "section", "Target populations & Higher Ground"),
-          div(class = "grid", 
-              chart_box("hg_ethnicities"),
-              div(class = "facts wide", uiOutput("facts_targets")), 
-              chart_box("targets")
-              ),
-          uiOutput("footer3"))
+          div(class = "grid3", chart_box("hg_ethnicities"), chart_box("targets"),
+              facts_box("facts_targets")),
+          uiOutput("footer2"))
   )
 )
 
@@ -1010,10 +1009,10 @@ ui <- fluidPage(
 # =============================================================================
 
 server <- function(input, output, session) {
-
+  
   # Read everything that was uploaded (re-runs when the files change)
   loaded <- reactive(load_files(input$files))
-
+  
   # List every month covered by the uploads as a tick box. The July-June year
   # with the most data starts ticked; any combination can be chosen after that.
   all_months <- reactive({
@@ -1021,7 +1020,7 @@ server <- function(input, output, session) {
     if (length(months) == 0) return(as.Date(character()))
     seq(min(months), max(months), by = "month")
   })
-
+  
   observe({
     months <- all_months()
     if (length(months) == 0) return()
@@ -1029,15 +1028,15 @@ server <- function(input, output, session) {
     counts    <- rev(table(fy_of(with_data)))
     best      <- as.numeric(names(counts)[which.max(counts)])
     years     <- sort(unique(fy_of(months)), decreasing = TRUE)
-
+    
     updateCheckboxGroupInput(session, "months",
-      choices  = set_names(as.character(months), format(months, "%b %Y")),
-      selected = as.character(months[fy_of(months) == best]))
+                             choices  = set_names(as.character(months), format(months, "%b %Y")),
+                             selected = as.character(months[fy_of(months) == best]))
     updateSelectInput(session, "quick",
-      choices = c("Choose a fiscal year..." = "", set_names(years, fy_label(years)),
-                  "All months" = "all", "Clear all" = "none"))
+                      choices = c("Choose a fiscal year..." = "", set_names(years, fy_label(years)),
+                                  "All months" = "all", "Clear all" = "none"))
   })
-
+  
   # Quick pick ticks a whole fiscal year (or everything, or nothing) in one go
   observeEvent(input$quick, {
     req(input$quick)
@@ -1049,23 +1048,23 @@ server <- function(input, output, session) {
     updateCheckboxGroupInput(session, "months", selected = as.character(picked))
     updateSelectInput(session, "quick", selected = "")
   }, ignoreInit = TRUE)
-
+  
   # The uploaded data cut down to the ticked months
   d <- reactive(select_months(loaded(), as.Date(input$months)))
-
+  
   # ---- Sidebar: which workbooks were recognised ----
   output$status <- renderUI({
     kinds <- c("Data Aggregation", "Agency Goal 1", "Dashboard")
     tagList(div(class = "status",
-      map(kinds, \(k) {
-        n <- sum(loaded()$found == k)
-        if (n > 0) div(class = "ok", paste0("✓ ", k, if (n > 1) paste0(" (", n, " files)")))
-        else       div(class = "missing", paste0("– ", k, " not uploaded"))
-      }),
-      map(loaded()$skipped, \(f) div(class = "bad", paste0("✗ Not recognised: ", f)))
+                map(kinds, \(k) {
+                  n <- sum(loaded()$found == k)
+                  if (n > 0) div(class = "ok", paste0("✓ ", k, if (n > 1) paste0(" (", n, " files)")))
+                  else       div(class = "missing", paste0("– ", k, " not uploaded"))
+                }),
+                map(loaded()$skipped, \(f) div(class = "bad", paste0("✗ Not recognised: ", f)))
     ))
   })
-
+  
   # ---- Page headers and footers ----
   period <- reactive({
     if (d()$empty) return("No months selected")
@@ -1073,34 +1072,28 @@ server <- function(input, output, session) {
            if (d()$left_out > 0) paste0(" (", d()$left_out, " month",
                                         if (d()$left_out > 1) "s", " left out)"))
   })
-
+  
   # "FY 2025-26 Dashboard" when exactly one July-June year is ticked, else "Dashboard"
   title <- reactive({
     whole_year <- !d()$empty && month(d()$from) == 7 && d()$to == d()$from + months(11) && d()$left_out == 0
     paste(if (whole_year) fy_label(year(d()$from)), "Dashboard") |> str_squish()
   })
-
+  
   output$banner <- renderUI(div(class = "banner",
-    div(div(class = "org", "Triad Health Project"),
-        div(class = "title", title())),
-    div(class = "period", period())))
+                                div(div(class = "org", "Triad Health Project"),
+                                    div(class = "title", title())),
+                                div(class = "period", period())))
   output$banner2 <- renderUI(div(class = "banner small",
-    div(class = "title", title()),
-    div(class = "period", period())))
-  #added for third page
-  output$banner3 <- renderUI(div(class = "banner small",
-    div(class = "title", title()),
-    div(class = "period", period())))
-
+                                 div(class = "title", title()),
+                                 div(class = "period", period())))
+  
   footer <- function(page) renderUI(div(class = "footer",
-    span(paste0("Source: THP Data Aggregation, Agency Goal 1 and Dashboard workbooks. Generated ",
-                format(Sys.Date(), "%B %d, %Y"), ".")),
-    span(paste("Page", page, "of 3"))))
+                                        span(paste0("Source: THP Data Aggregation, Agency Goal 1 and Dashboard workbooks. Generated ",
+                                                    format(Sys.Date(), "%B %d, %Y"), ".")),
+                                        span(paste("Page", page, "of 2"))))
   output$footer1 <- footer(1)
   output$footer2 <- footer(2)
-  #added for third page
-  output$footer3 <- footer(3)
-
+  
   # ---- Headline numbers ----
   output$kpis <- renderUI({
     # sum of the matching rows, or a dash when that workbook is missing
@@ -1109,27 +1102,27 @@ server <- function(input, output, session) {
       div(class = "kpi", div(class = "value", value), div(class = "name", label))
     }
     latest_caseload <- zone_rows(d(), "^Caseload$") |> slice_max(month, n = 1, with_ties = TRUE)
-
+    
     div(class = "kpis",
-      kpi("Testing visits",                    sheet_rows(d(), "SHW", "^Total Patients")),
-      kpi("Condoms distributed",               sheet_rows(d(), "SHW", "^Condoms Distributed")),
-      kpi("Outreach & testing events",         sheet_rows(d(), "SHW", "^Community Event|^Testing Events")),
-      kpi("Health education attendees",        sheet_rows(d(), "SHW", "individuals that attended")),
-      kpi("Meals served at Higher Ground",     sheet_rows(d(), "HG", "^Meals Served")),
-      kpi("Grocery bags to clients",           zone_rows(d(), "^Grocery bags")),
-      kpi("Financial assistance given",        zone_rows(d(), "^TOTAL \\$"), \(x) dollar(x, accuracy = 1)),
-      kpi(paste0("Clients on caseload",
-                 if (nrow(latest_caseload)) format(latest_caseload$month[1], " (%b %Y)")),
-          latest_caseload)
+        kpi("Testing visits",                    sheet_rows(d(), "SHW", "^Total Patients")),
+        kpi("Condoms distributed",               sheet_rows(d(), "SHW", "^Condoms Distributed")),
+        kpi("Outreach & testing events",         sheet_rows(d(), "SHW", "^Community Event|^Testing Events")),
+        kpi("Health education attendees",        sheet_rows(d(), "SHW", "individuals that attended")),
+        kpi("Meals served at Higher Ground",     sheet_rows(d(), "HG", "^Meals Served")),
+        kpi("Grocery bags to clients",           zone_rows(d(), "^Grocery bags")),
+        kpi("Financial assistance given",        zone_rows(d(), "^TOTAL \\$"), \(x) dollar(x, accuracy = 1)),
+        kpi(paste0("Clients on caseload",
+                   if (nrow(latest_caseload)) format(latest_caseload$month[1], " (%b %Y)")),
+            latest_caseload)
     )
   })
-
+  
   # ---- Key statistics beside the charts ----
   for (id in names(facts)) local({
     write_facts <- facts[[id]]
     output[[id]] <- renderUI(tags$ul(map(write_facts(d()), \(x) tags$li(HTML(x)))))
   })
-
+  
   # ---- Charts: drawn at 2x so they stay sharp when printed ----
   for (id in names(charts)) local({
     chart <- charts[[id]]
