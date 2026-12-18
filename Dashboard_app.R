@@ -14,6 +14,9 @@ library(tidyverse)
 library(readxl)
 library(scales)
 
+# Allow workbook uploads up to 50 MB (Shiny's default limit is 5 MB)
+options(shiny.maxRequestSize = 50 * 1024^2)
+
 # ---- Palette (THP red + burgundy, with two supporting colours) --------------
 red      <- "#C4343B"
 burgundy <- "#6B1453"
@@ -214,10 +217,21 @@ theme_thp <- theme_minimal(base_size = 8) +
         legend.margin       = margin(0, 0, 0, 0),
         legend.box.spacing  = unit(2, "pt"),
         plot.margin         = margin(4, 14, 2, 4))
+# Line legends up with the left edge of the whole chart instead of the plotting
+# area, so they are not cut off on the right (needs ggplot2 3.5 or newer)
+if (packageVersion("ggplot2") >= "3.5.0") {
+  theme_thp <- theme_thp + theme(legend.location = "plot")
+}
+# Long titles and subtitles wrap onto a second line instead of running off the chart
+wrap <- function(x, width = 50) str_wrap(x, width)
+# Legends with three or four entries go on two rows so every entry fits
+two_rows <- function(aes = "colour") {
+  do.call(guides, set_names(list(guide_legend(nrow = 2, byrow = TRUE)), aes))
+}
 
 # Same month axis on every chart: the full span chosen in the sidebar.
 # Long spans show fewer labels; the year is printed whenever it changes.
-x_months <- function(d, thin = 1) {
+x_months <- function(d, thin = 2) {   # thin = 2: label every other month
   n_months <- length(seq(d$from, d$to, by = "month"))
   step     <- ceiling(n_months / 12) * thin
   label    <- function(x) {
@@ -252,8 +266,8 @@ p_events <- function(d) {
     scale_fill_manual(values = c("Community tabling" = red, "Testing events" = burgundy)) +
     x_months(d) + y_count(breaks = breaks_pretty()) +
     labs(title = "Outreach events held",
-         subtitle = paste0(total(df$value[df$type == "Community tabling"]), " tabling events · ",
-                           total(df$value[df$type == "Testing events"]), " testing events"))
+         subtitle = wrap(paste0(total(df$value[df$type == "Community tabling"]), " tabling events · ",
+                                total(df$value[df$type == "Testing events"]), " testing events")))
 }
 
 p_education <- function(d) {
@@ -266,9 +280,9 @@ p_education <- function(d) {
     geom_text(aes(label = value), vjust = -0.4, size = 2.3, check_overlap = TRUE) +
     x_months(d) + y_count() +
     labs(title = "Health education attendance",
-         subtitle = paste0(total(att$value), " attendees across ", total(sess$value),
-                           " sessions (", round(sum(att$value) / sum(sess$value), 1),
-                           " per session)"))
+         subtitle = wrap(paste0(total(att$value), " attendees across ", total(sess$value),
+                                " sessions (", round(sum(att$value) / sum(sess$value), 1),
+                                " per session)")))
 }
 
 p_patients <- function(d) {
@@ -281,7 +295,7 @@ p_patients <- function(d) {
     geom_text(aes(label = value), vjust = -0.9, size = 2.3, check_overlap = TRUE) +
     x_months(d) + y_count() +
     labs(title = "Testing visits each month",
-         subtitle = paste0(total(df$value), " testing visits (monthly counts, so repeat visitors count again)"))
+         subtitle = wrap(paste0(total(df$value), " testing visits (monthly counts, so repeat visitors count again)")))
 }
 
 # ---- Testing results (Dashboard workbook) -----------------------------------
@@ -399,10 +413,10 @@ p_targets <- function(d) {
   ggplot(df, aes(month, ytd, colour = population)) +
     geom_line(linewidth = 0.7) +
     geom_point(size = 1.3) +
-    scale_colour_manual(values = c(red, gold, burgundy)) +
+    scale_colour_manual(values = c(red, gold, burgundy)) + two_rows("colour") +
     x_months(d) + y_count() +
     labs(title = "Testing reach in target populations",
-         subtitle = "Running total of tests since the start of the period (period total in brackets)")
+         subtitle = wrap("Running total of tests since the start of the period (period total in brackets)"))
 }
 
 # ---- Resource allocation (zone sheets of the Data Aggregation workbook) -----
@@ -424,7 +438,7 @@ p_finance <- function(d) {
   
   ggplot(df, aes(month, value, fill = source)) +
     geom_col(width = 22) +
-    scale_fill_manual(values = c(red, burgundy, gold, slate)) +
+    scale_fill_manual(values = c(red, burgundy, gold, slate)) + two_rows("fill") +
     facet_wrap(~ panel, ncol = 1, scales = "free_y") +
     x_months(d) + y_count(labels = dollar) +
     labs(title = "Financial assistance by funding source",
@@ -443,7 +457,7 @@ p_services <- function(d) {
     geom_text(aes(label = comma(value)), position = position_dodge(0.8),
               hjust = -0.15, size = 2.2) +
     scale_fill_manual(values = zone_colors) +
-    scale_x_continuous(expand = expansion(mult = c(0, 0.15)), labels = comma, name = NULL) +
+    scale_x_continuous(expand = expansion(mult = c(0, 0.3)), labels = comma, name = NULL) +
     labs(title = "Services and supplies provided", y = NULL) +
     theme(panel.grid.major.y = element_blank(),
           panel.grid.major.x = element_line(colour = "grey92"))
@@ -461,7 +475,7 @@ p_referrals <- function(d) {
     geom_text(data = \(x) summarise(x, value = sum(value), .by = type),
               aes(label = comma(value), fill = NULL), hjust = -0.2, size = 2.2) +
     scale_fill_manual(values = zone_colors) +
-    scale_x_continuous(expand = expansion(mult = c(0, 0.12)), labels = comma, name = NULL) +
+    scale_x_continuous(expand = expansion(mult = c(0, 0.22)), labels = comma, name = NULL) +
     labs(title = "Referrals made, by type",
          subtitle = paste0(total(df$value), " referrals in total"), y = NULL) +
     theme(panel.grid.major.y = element_blank(),
@@ -521,9 +535,9 @@ p_contacts <- function(d) {
     x_months(d) +                                       # same month axis as every other chart
     y_count() +                                         # y axis starts at 0
     labs(title = "Contacts per client on caseload",
-         subtitle = paste0("Peak month: ",              # built from the data, never typed in
-                           str_flatten(paste0(peaks$zone, " ", round(peaks$per_client, 1),
-                                              " (", format(peaks$month, "%b %Y"), ")"), "; ")))
+         subtitle = wrap(paste0("Peak month: ",         # built from the data, never typed in
+                                str_flatten(paste0(peaks$zone, " ", round(peaks$per_client, 1),
+                                                   " (", format(peaks$month, "%b %Y"), ")"), "; "))))
   # Note: the app adds theme_thp (fonts, legend position) to this chart
   # automatically, so no theme code is needed here.
 }
@@ -579,7 +593,7 @@ p_contact_types <- function(d) {
         "Other contacts"  = slate
       ),
       drop = FALSE
-    ) +
+    ) + two_rows("colour") +
     x_months(d) +
     y_count(breaks = breaks_pretty()) +
     labs(
@@ -590,10 +604,10 @@ p_contact_types <- function(d) {
 # ---- Higher Ground race and ethnicity ---------------------------------------
 p_hg_ethnicities <- function(d) {
   ethnicity_labels <- c(
-    "African American Members" = "African American members",
-    "White Members"= "White members",
-    "Latinx Members"= "Latinx members",
-    "Other Race/Ethnicity Members"  = "Other race/ethnicity members"
+    "African American Members" = "African American",
+    "White Members"= "White",
+    "Latinx Members"= "Latinx",
+    "Other Race/Ethnicity Members"  = "Other race/ethnicity"
   )
   
   df <- d$agg |>
@@ -617,17 +631,17 @@ p_hg_ethnicities <- function(d) {
     geom_point(size = 1.6) +
     scale_colour_manual(
       values = c(
-        "African American members"    = burgundy,
-        "White members"               = red,
-        "Latinx members"              = gold,
-        "Other race/ethnicity members" = slate
+        "African American"     = burgundy,
+        "White"                = red,
+        "Latinx"               = gold,
+        "Other race/ethnicity" = slate
       ),
       drop = FALSE
-    ) +
+    ) + two_rows("colour") +
     x_months(d) +
     y_count(breaks = breaks_pretty()) +
     labs(
-      title = "Higher Ground race and ethnicity by month",
+      title = "Higher Ground race & ethnicity",
       subtitle = "Monthly member counts"
     )
 }
@@ -836,6 +850,49 @@ facts_box <- function(id) div(class = "facts", uiOutput(id))
 
 
 # =============================================================================
+# 3b. NARRATIVES
+#    An optional written note under each section, typed in on the upload
+#    screen. A note only appears on the report when something is typed, so
+#    blank sections look exactly as before. The character limits keep both
+#    pages from running past the bottom when every note is filled in.
+# =============================================================================
+
+narrative_sections <- tribble(
+  ~id,             ~section,                             ~max_chars, ~placeholder,
+  "nar_outreach",  "Outreach & education",               450, "e.g. During March, 52 individuals were tested for STIs and 400 condoms were distributed in Greensboro!",
+  "nar_testing",   "Testing results",                    450, "e.g. Context behind this period's results, such as a new testing site or event.",
+  "nar_resources", "Resource allocation",                200, "e.g. Throughout March, 150 bags of food were distributed to clients.",
+  "nar_caseload",  "Caseload & client contact",          200, "e.g. In March, 85 clients achieved a suppressed viral load (<200)!",
+  "nar_targets",   "Target populations & Higher Ground", 200, "e.g. In March, Higher Ground served 450 meals and offered 6 supportive/educational programs."
+)
+
+# Sidebar: one typing box per section
+narrative_input <- function(id) {
+  row <- filter(narrative_sections, .data$id == !!id)
+  textAreaInput(id, paste0(row$section, " (up to ", row$max_chars, " characters)"),
+                rows = 3, resize = "vertical", placeholder = row$placeholder) |>
+    tagAppendAttributes(maxlength = row$max_chars, .cssSelector = "textarea")
+}
+
+# Report: where the note sits, under its section
+narrative_box <- function(id) uiOutput(paste0(id, "_box"))
+
+narrative_css <- "
+  .nar-head { font-size: 15px; font-weight: 700; color: #6B1453; margin: 18px 0 2px;
+              padding-top: 14px; border-top: 1px solid #EEE; }
+  .nar-inputs label { font-size: 12px; font-weight: 600; }
+  .nar-inputs textarea { font-size: 12px; }
+  .controls .btn-print { margin-top: 6px; }
+  .narrative { background: #FAF1F3; border-left: 3px solid #6B1453; margin: 0.05in 0 0;
+               padding: 0.05in 0.1in; font-size: 8pt; line-height: 1.4; color: #2B2B2B;
+               white-space: pre-line; overflow-wrap: anywhere; }
+  @media print {
+    .narrative { background: #FAF1F3 !important; border-left-color: #6B1453 !important; }
+  }
+"
+
+
+# =============================================================================
 # 4. PAGE LAYOUT
 # =============================================================================
 
@@ -918,8 +975,15 @@ css <- "
 
 # Show the loading screen whenever the app is starting up or working
 js <- "
-  $(document).on('shiny:busy', function() { $('#loading').addClass('show'); });
-  $(document).on('shiny:idle', function() { $('#loading').removeClass('show'); });
+  // Wait 0.4 s before covering the screen, so typing a narrative doesn't flash it
+  var busyTimer;
+  $(document).on('shiny:busy', function() {
+    busyTimer = setTimeout(function() { $('#loading').addClass('show'); }, 400);
+  });
+  $(document).on('shiny:idle', function() {
+    clearTimeout(busyTimer);
+    $('#loading').removeClass('show');
+  });
 
   // Download button: photograph each report page and place it on its own
   // US Letter page of a PDF, then save the file to the Downloads folder.
@@ -953,7 +1017,8 @@ pdf_libraries <- tagList(
 
 ui <- fluidPage(
   title = "THP Dashboard",
-  tags$head(tags$style(HTML(css)), tags$script(HTML(js)), pdf_libraries),
+  tags$head(tags$style(HTML(css)), tags$style(HTML(narrative_css)), tags$script(HTML(js)),
+            pdf_libraries),
   
   div(id = "loading", class = "show",
       h1("Triad Health Project"), p("Building your dashboard…"), div(class = "spinner")),
@@ -968,6 +1033,10 @@ ui <- fluidPage(
       selectInput("quick", "Quick pick", choices = c("Choose a fiscal year..." = "")),
       div(class = "months",
           checkboxGroupInput("months", "Months to include", choices = NULL)),
+      div(class = "nar-head", "Narratives"),
+      div(class = "hint", "Optional. Anything typed here appears under that section of the
+          report; boxes left blank are not shown."),
+      div(class = "nar-inputs", map(narrative_sections$id, narrative_input)),
       tags$button("Download PDF", class = "btn btn-print", onclick = "downloadPdf()")
   ),
   
@@ -981,8 +1050,10 @@ ui <- fluidPage(
           div(class = "grid3", chart_box("events"), chart_box("education"),
               chart_box("patients"),
               div(class = "facts wide", uiOutput("facts_outreach"))),
+          narrative_box("nar_outreach"),
           div(class = "section", "Testing results"),
           div(class = "grid", facts_box("facts_testing"), chart_box("positivity")),
+          narrative_box("nar_testing"),
           uiOutput("footer1")),
       
       # ---- Page 2 ----
@@ -992,13 +1063,16 @@ ui <- fluidPage(
           div(class = "grid3", chart_box("finance"), chart_box("services"),
               chart_box("referrals"),
               div(class = "facts wide", uiOutput("facts_resources"))),
+          narrative_box("nar_resources"),
           div(class = "section", "Caseload & client contact"),
           div(class = "grid3", chart_box("caseload"), chart_box("contacts"),
               chart_box("contact_types"),
               div(class = "facts wide", uiOutput("facts_caseload"))),
+          narrative_box("nar_caseload"),
           div(class = "section", "Target populations & Higher Ground"),
           div(class = "grid3", chart_box("hg_ethnicities"), chart_box("targets"),
               facts_box("facts_targets")),
+          narrative_box("nar_targets"),
           uiOutput("footer2"))
   )
 )
@@ -1121,6 +1195,17 @@ server <- function(input, output, session) {
   for (id in names(facts)) local({
     write_facts <- facts[[id]]
     output[[id]] <- renderUI(tags$ul(map(write_facts(d()), \(x) tags$li(HTML(x)))))
+  })
+  
+  # ---- Narratives under each section (blank box -> nothing shown) ----
+  for (i in seq_len(nrow(narrative_sections))) local({
+    id    <- narrative_sections$id[i]
+    limit <- narrative_sections$max_chars[i]
+    output[[paste0(id, "_box")]] <- renderUI({
+      text <- (input[[id]] %||% "") |> str_replace_all("\n\\s*\n+", "\n") |> str_trim()
+      if (!nzchar(text)) return(NULL)
+      div(class = "narrative", str_sub(text, 1, limit))
+    })
   })
   
   # ---- Charts: drawn at 2x so they stay sharp when printed ----
